@@ -4,16 +4,44 @@ The website for Cobra Mods, at [cobramods.com](https://cobramods.com). It is a s
 
 You only need this file to run the site, add mods and put it online.
 
+- [Use the admin panel](#use-the-admin-panel)
 - [Run it on your computer](#run-it-on-your-computer)
 - [Add a mod](#add-a-mod)
 - [Edit, hide or remove a mod](#edit-hide-or-remove-a-mod)
-- [Delete the sample mods](#delete-the-sample-mods)
 - [Upload a mod file to GitHub Releases](#upload-a-mod-file-to-github-releases)
 - [Put the site online](#put-the-site-online)
 - [Connect cobramods.com](#connect-cobramodscom)
 - [Change links and text](#change-links-and-text)
 - [All mod fields](#all-mod-fields)
 - [When something goes wrong](#when-something-goes-wrong)
+
+## Use the admin panel
+
+Open **cobramods.com/admin** to add, edit and delete mods or change your site links, on a computer or phone. When you save, the panel updates this repository and the site follows a few minutes later.
+
+### Sign in the first time
+
+The panel uses a GitHub access token, which works like a password for this one repository.
+
+1. On GitHub, click your profile picture, then **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens** and **Generate new token**.
+2. Give it a name such as `Cobra Mods admin` and choose an expiration date.
+3. Under **Repository access**, choose **Only select repositories** and pick this repository.
+4. Under **Permissions**, **Repository permissions**, set **Contents** to **Read and write**. Leave everything else alone.
+5. Click **Generate token** and copy it. GitHub only shows it once.
+6. Open the panel, choose **Sign In Using Access Token** and paste it.
+
+Your browser remembers the token. Only sign in on your own devices, and never share the token or put it in a file here. If someone gets hold of it, delete it on the same GitHub page and make a new one. When it expires, do these steps again.
+
+### Add a mod
+
+1. [Upload the ZIP to GitHub Releases](#upload-a-mod-file-to-github-releases) and copy its link. Mod files are too large for the panel.
+2. In the panel, open **Mods** and click **New**.
+3. Fill in the fields. The ones marked with a red star are required. Pictures are made smaller and converted for you.
+4. Click **Save**.
+
+Turn on **Draft** to save a mod without showing it on the site. To delete a mod, tick it in the list and choose **Delete**. Its pictures go too.
+
+If a change doesn't appear after a few minutes, look at the **Actions** tab in this repository. A red cross means the site kept its previous version, and the message says what to fix.
 
 ## Run it on your computer
 
@@ -44,6 +72,8 @@ npm run preview
 ```
 
 ## Add a mod
+
+The [admin panel](#use-the-admin-panel) is the easiest way. This section is for working with the files yourself.
 
 Each mod is one folder in `src/content/mods/`. The home page, Mods page, filters and sitemap update by themselves.
 
@@ -81,7 +111,7 @@ The command creates the folder and an `index.md` file. Open `index.md`, write th
 ### Images
 
 - Use JPG, PNG or WebP. The site makes smaller, faster versions for you.
-- The cover should be 1920 x 1080. It must be at least 1200 px wide.
+- The cover should be 1920 x 1080. Below 1200 px wide it may look blurry.
 - **If the car is cut off on phones**, do one of these:
   - Set `focusPoint`, for example `focusPoint: "70% 50%"`. The first number goes from left (0%) to right (100%), the second from top to bottom.
   - Add a separate upright picture for phones, about 1080 x 1350: `coverImageMobile: ./cover-mobile.jpg`
@@ -108,16 +138,6 @@ git push
 - **Hide:** set `draft: true`. It still shows while you run `npm run dev`, but never on the live site.
 - **Remove:** delete its folder.
 - **Show it at the top of the home page:** set `featured: true`. If several mods have this, the newest one wins. If none do, the newest mod is used.
-
-## Delete the sample mods
-
-The three mods marked SAMPLE only show the layout. Delete these folders before you go live:
-
-- `src/content/mods/sample-coupe`
-- `src/content/mods/sample-wagon`
-- `src/content/mods/sample-mountain-road`
-
-The site works with no mods at all, so you can delete them right away.
 
 ## Upload a mod file to GitHub Releases
 
@@ -182,14 +202,14 @@ Use your GitHub username in the last row, without the repository name. The AAAA 
 
 | What | Where |
 |---|---|
-| Discord, YouTube and other links | `src/config.ts` |
+| Discord, YouTube and other links | the admin panel, under **Site links**, or `src/links.json` |
 | About page text | `src/content/about.md` |
 | Home page text | `src/pages/index.astro` |
 | Install guide | `src/pages/install-guide.astro` |
 | Colors | the top of `src/styles/global.css` |
 | Logo | `src/assets/brand/` |
 
-In `src/config.ts`, a link left as `''` is hidden everywhere on the site.
+An empty link is hidden everywhere on the site.
 
 ## All mod fields
 
@@ -208,7 +228,7 @@ Put text in quotes, above all version numbers: `version: "1.0"`.
 | `coverImage` | `./cover.jpg` |
 | `downloadUrl` | `"https://..."` |
 
-New games and categories appear in the filters by themselves. Spell them the same way every time.
+New games and categories appear in the filters by themselves. If two mods only differ in capital letters, such as `Car` and `car`, they share one filter.
 
 **Optional.** Leave out what you don't need, and that part of the page disappears.
 
@@ -223,7 +243,7 @@ New games and categories appear in the filters by themselves. Spell them the sam
 | `gallery` | List of images |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |
-| `installSteps` | Replaces the standard install steps. Required for games other than BeamNG.drive |
+| `installSteps` | Replaces the standard install steps, which are only for BeamNG.drive. Add them for other games |
 | `changelog` | List of versions with their changes |
 | `videoUrl` | YouTube link. Nothing loads from YouTube until a visitor presses play |
 | `extraLinks` | List of label and url pairs |

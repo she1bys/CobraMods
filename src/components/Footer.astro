@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import head from '../assets/brand/logo-head.webp';
 import { linkLabels, links, site } from '../config';
 
-const external = (Object.keys(links) as (keyof typeof links)[]).filter((k) => links[k]);
+const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter((k) => links[k]);
 ---
 
 <footer>

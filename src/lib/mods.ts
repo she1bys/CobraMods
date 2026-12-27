@@ -6,13 +6,13 @@ const MIN_COVER_WIDTH = 1200;
 
 /** Every visible mod, newest first. Drafts only show while running `npm run dev`. */
 export async function getMods(): Promise<Mod[]> {
-  const mods = await getCollection('mods', ({ data }) => import.meta.env.DEV || !data.draft);
-  checkCovers(mods);
-  checkSpelling(mods, 'game');
-  checkSpelling(mods, 'category');
-  return mods.sort(
+  const mods = (await getCollection('mods', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
     (a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime() || a.data.title.localeCompare(b.data.title),
   );
+  checkCovers(mods);
+  matchSpelling(mods, 'game');
+  matchSpelling(mods, 'category');
+  return mods;
 }
 
 /** The newest mod marked `featured: true`, or simply the newest mod. */
@@ -50,24 +50,17 @@ export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 function checkCovers(mods: Mod[]) {
   for (const { id, data } of mods) {
     if (!data.draft && data.coverImage.width < MIN_COVER_WIDTH) {
-      throw new Error(
-        `The coverImage of "${id}" is only ${data.coverImage.width} px wide. Use one at least ${MIN_COVER_WIDTH} px wide (1920 x 1080 is ideal).`,
-      );
+      console.warn(`[mods] The cover of "${id}" is only ${data.coverImage.width} px wide and may look blurry. 1920 x 1080 is ideal.`);
     }
   }
 }
 
-/** "Car" and "car" would become two separate filters, so ask for one spelling. */
-function checkSpelling(mods: Mod[], key: 'game' | 'category') {
-  const seen = new Map<string, Mod>();
-  for (const mod of mods) {
-    const value = mod.data[key];
-    const first = seen.get(value.toLowerCase());
-    if (first && first.data[key] !== value) {
-      throw new Error(
-        `Two mods spell the same ${key} differently: "${first.data[key]}" in "${first.id}" and "${value}" in "${mod.id}". Use one spelling.`,
-      );
-    }
-    if (!first) seen.set(value.toLowerCase(), mod);
+/** "Car" and "car " should be one filter, so later mods take over the first spelling. */
+function matchSpelling(mods: Mod[], key: 'game' | 'category') {
+  const seen = new Map<string, string>();
+  for (const { data } of mods) {
+    const id = data[key].toLowerCase();
+    if (!seen.has(id)) seen.set(id, data[key]);
+    data[key] = seen.get(id)!;
   }
 }

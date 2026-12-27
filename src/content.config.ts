@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { DEFAULT_GAME, youtubeId } from './lib/shared';
+import { youtubeId } from './lib/shared';
 
 const MODS_DIR = './src/content/mods';
 
@@ -11,9 +11,9 @@ if (existsSync(MODS_DIR)) {
   for (const entry of readdirSync(MODS_DIR, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const where = `src/content/mods/${entry.name}`;
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(entry.name)) {
+    if (!/^[a-z0-9][a-z0-9._-]*$/.test(entry.name)) {
       throw new Error(
-        `The mod folder "${where}" needs a simpler name. Use only lowercase letters, numbers and single dashes, for example "my-first-car".`,
+        `The mod folder "${where}" needs a simpler name. Use only lowercase letters, numbers and dashes, for example "my-first-car".`,
       );
     }
     if (!existsSync(`${MODS_DIR}/${entry.name}/index.md`)) {
@@ -69,8 +69,7 @@ const mods = defineCollection({
     generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
   }),
   schema: ({ image }) =>
-    z
-      .strictObject(
+    z.strictObject(
         {
           // Required
           title: text('title'),
@@ -143,11 +142,7 @@ const mods = defineCollection({
               ? `Unknown field: ${issue.keys.join(', ')}. Check the spelling against the field list in README.md.`
               : undefined,
         },
-      )
-      .refine((d) => d.game === DEFAULT_GAME || d.installSteps?.length, {
-        path: ['installSteps'],
-        error: `The built-in install steps are only for ${DEFAULT_GAME}. Add an "installSteps" list for this game.`,
-      }),
+      ),
 });
 
 export const collections = { mods };

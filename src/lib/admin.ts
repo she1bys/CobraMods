@@ -1,0 +1,122 @@
+import type { CmsConfig, Field } from '@sveltia/cms';
+import { linkLabels, repository } from '../config';
+import { DEFAULT_GAME } from './shared';
+
+// The fields of a mod in the admin panel. Keep them in step with src/content.config.ts.
+
+const URL_PATTERN: [string, string] = ['^https?://[^\\s/]+\\.\\S+$', 'Use a full address that starts with https://'];
+const releases = `https://github.com/${repository}/releases/new`;
+
+const modFields: Field[] = [
+  { name: 'title', label: 'Name', widget: 'string', hint: 'The name also becomes the web address when you first save.' },
+  { name: 'tagline', label: 'Tagline', widget: 'string', hint: 'One short sentence. It also shows when the mod is shared on Discord.' },
+  { name: 'draft', label: 'Draft', widget: 'boolean', default: false, required: false, hint: 'Turn on to hide this mod from the website.' },
+  { name: 'featured', label: 'Featured', widget: 'boolean', default: false, required: false, hint: 'Show it at the top of the home page. If several mods are featured, the newest one is used.' },
+  { name: 'game', label: 'Game', widget: 'string', default: DEFAULT_GAME },
+  { name: 'category', label: 'Category', widget: 'string', default: 'Car', hint: 'For example Car or Map. New categories appear in the filters by themselves.' },
+  { name: 'version', label: 'Version', widget: 'string', default: '1.0' },
+  { name: 'releaseDate', label: 'Release date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', default: '{{now}}' },
+  { name: 'updatedDate', label: 'Last updated', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', required: false, hint: 'Leave empty until you release an update.' },
+  { name: 'downloadUrl', label: 'Download link', widget: 'string', type: 'url', pattern: URL_PATTERN, hint: `Mod files are too big for this panel. [Upload the ZIP to GitHub Releases](${releases}), publish it, then copy the ZIP’s link from Assets and paste it here.` },
+  { name: 'fileSize', label: 'File size', widget: 'string', required: false, hint: 'For example 240 MB.' },
+  { name: 'gameVersion', label: 'Game version', widget: 'string', required: false, hint: 'The game version it was made for.' },
+  { name: 'coverImage', label: 'Cover image', widget: 'image', hint: 'A wide picture, 1920 x 1080 or larger. Big files are made smaller for you.' },
+  { name: 'coverImageMobile', label: 'Cover image for phones', widget: 'image', required: false, hint: 'Optional upright picture, about 1080 x 1350.' },
+  { name: 'focusPoint', label: 'Focus point', widget: 'string', required: false, pattern: ['^\\d{1,3}% \\d{1,3}%$', 'Write two percentages, such as 70% 50%'], hint: 'If the cover is cut off, choose what stays in view: across, then down. For example 70% 50% keeps the right side.' },
+  { name: 'body', label: 'Description', widget: 'markdown', required: false },
+  { name: 'gallery', label: 'Gallery', label_singular: 'Picture', widget: 'list', required: false, collapsed: true, summary: '{{fields.alt}}', fields: [
+    { name: 'image', label: 'Picture', widget: 'image' },
+    { name: 'alt', label: 'What it shows', widget: 'string', required: false, hint: 'Read aloud to people who can’t see the picture.' },
+  ] },
+  { name: 'specs', label: 'Specs', label_singular: 'Spec', widget: 'list', required: false, collapsed: true, summary: '{{fields.label}}: {{fields.value}}', fields: [
+    { name: 'label', label: 'Name', widget: 'string', hint: 'For example Power.' },
+    { name: 'value', label: 'Value', widget: 'string', hint: 'For example 450 hp.' },
+  ] },
+  { name: 'features', label: 'Features', label_singular: 'Feature', widget: 'list', required: false, field: { name: 'feature', label: 'Feature', widget: 'string' } },
+  { name: 'changelog', label: 'Changelog', label_singular: 'Version', widget: 'list', required: false, collapsed: true, summary: '{{fields.version}}', hint: 'Put the newest version first.', fields: [
+    { name: 'version', label: 'Version', widget: 'string' },
+    { name: 'date', label: 'Date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', required: false },
+    { name: 'changes', label: 'Changes', label_singular: 'Change', widget: 'list', field: { name: 'change', label: 'Change', widget: 'string' } },
+  ] },
+  { name: 'videoUrl', label: 'YouTube video', widget: 'string', type: 'url', required: false, pattern: ['(youtube\\.com/(watch\\?(.*&)?v=|shorts/|embed/|live/)|youtu\\.be/)[\\w-]{11}', 'Paste a link to a YouTube video'] },
+  { name: 'extraLinks', label: 'Extra links', label_singular: 'Link', widget: 'list', required: false, collapsed: true, summary: '{{fields.label}}', fields: [
+    { name: 'label', label: 'Text', widget: 'string' },
+    { name: 'url', label: 'Link', widget: 'string', type: 'url', pattern: URL_PATTERN },
+  ] },
+  { name: 'credits', label: 'Credits', label_singular: 'Person', widget: 'list', required: false, collapsed: true, summary: '{{fields.name}}', hint: 'People whose work is included. Also shown on the About page.', fields: [
+    { name: 'name', label: 'Name', widget: 'string' },
+    { name: 'role', label: 'What they made', widget: 'string', required: false },
+    { name: 'url', label: 'Link', widget: 'string', type: 'url', required: false, pattern: URL_PATTERN },
+  ] },
+  { name: 'installSteps', label: 'Install steps', label_singular: 'Step', widget: 'list', required: false, hint: `Leave empty for ${DEFAULT_GAME} mods, which get the standard steps. Fill this in for other games.`, field: { name: 'step', label: 'Step', widget: 'string' } },
+  { name: 'coverAlt', label: 'Cover description', widget: 'string', required: false, hint: 'Describe the cover for people who can’t see it. Leave empty for a standard text.' },
+];
+
+export const config: CmsConfig = {
+  load_config_file: false,
+  backend: {
+    name: 'github',
+    repo: repository,
+    branch: 'main',
+    auth_methods: ['token'],
+    commit_messages: {
+      create: 'Add {{slug}}',
+      update: 'Update {{slug}}',
+      delete: 'Delete {{slug}}',
+    },
+  },
+  site_url: 'https://cobramods.com',
+  logo: { src: '/icon-192.png' },
+  media_folder: 'src/assets/uploads',
+  slug: { encoding: 'ascii', clean_accents: true },
+  output: { omit_empty_optional_fields: true, yaml: { quote: 'double' } },
+  media_libraries: {
+    all: {
+      slugify_filename: true,
+      transformations: { raster_image: { format: 'webp', quality: 88, width: 2560, height: 2560 } },
+    },
+  },
+  editor: { preview: false },
+  collections: [
+    {
+      name: 'mods',
+      label: 'Mods',
+      label_singular: 'Mod',
+      icon: 'directions_car',
+      folder: 'src/content/mods',
+      path: '{{slug}}/index',
+      extension: 'md',
+      format: 'yaml-frontmatter',
+      media_folder: '',
+      public_folder: '',
+      create: true,
+      preview_path: 'mods/{{slug}}/',
+      summary: '{{title}}',
+      thumbnail: 'coverImage',
+      sortable_fields: { fields: ['releaseDate', 'title'], default: { field: 'releaseDate', direction: 'descending' } },
+      view_filters: [
+        { label: 'Drafts', field: 'draft', pattern: true },
+        { label: 'Featured', field: 'featured', pattern: true },
+      ],
+      view_groups: [{ label: 'Category', field: 'category' }, { label: 'Game', field: 'game' }],
+      fields: modFields,
+    },
+    {
+      name: 'site',
+      label: 'Site',
+      icon: 'settings',
+      files: [
+        {
+          name: 'links',
+          label: 'Site links',
+          file: 'src/links.json',
+          format: 'json',
+          fields: Object.entries(linkLabels).map(([name, label]) => ({
+            name, label, widget: 'string', type: 'url', required: false, pattern: URL_PATTERN,
+            hint: 'Leave empty to hide it from the website.',
+          })) as Field[],
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,24 @@
+---
+// The admin panel (Sveltia CMS). It runs in the browser and saves straight to GitHub.
+// Without a GitHub token that can write to the repository, it can't change anything.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Admin | Cobra Mods</title>
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body>
+    <noscript>The admin panel needs JavaScript.</noscript>
+    <script>
+      import CMS from '@sveltia/cms';
+      import { config } from '../../lib/admin';
+      CMS.init({ config });
+    </script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import AfterDownload from '../../components/AfterDownload.astro';
 import CopyButton from '../../components/CopyButton.astro';
 import DiscordBand from '../../components/DiscordBand.astro';
 import Gallery from '../../components/Gallery.astro';
@@ -26,7 +27,7 @@ const model = getModel(mod);
 const isBeam = d.game === DEFAULT_GAME;
 const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
 
-const download = downloadLink(d.downloadUrl);
+const download = { ...downloadLink(d.downloadUrl), 'data-download': '' };
 const specs = d.specs ?? [];
 const features = d.features ?? [];
 const steps = d.installSteps?.length
@@ -74,7 +75,7 @@ const sections = [
 >
   <Hero title={d.title} tagline={d.tagline} image={d.coverImage} mobileImage={d.coverImageMobile} focus={d.focusPoint} alt={coverAlt(mod)}>
     <div slot="actions" class="get" data-get>
-      <p>{file}{d.gameVersion && <span>For {d.game} {d.gameVersion}</span>}</p>
+      <p>{file}{d.gameVersion && <span>For {d.game} {d.gameVersion}</span>}<span class="fresh" data-fresh data-id={mod.id} data-version={d.version} hidden>Updated since your last visit</span></p>
       <a class="btn primary" {...download}>Download</a>
       {model && <a class="btn view3d" href="#model" data-open-3d>View in 3D</a>}
       {/* The game runs on a PC, so phones also offer to pass the page on. */}
@@ -191,6 +192,8 @@ const sections = [
 
   <DiscordBand title="Need help with this mod?" text="Ask on Discord, or tell me about a bug you found." />
 
+  {steps.length > 0 && <AfterDownload title={d.title} steps={d.installSteps?.length ? steps : steps.slice(1)} outside={'target' in download} isBeam={isBeam} />}
+
   <div class="dock carbon quiet" data-dock inert>
     <p><strong>{d.title}</strong><span>{file}</span></p>
     <a class="btn primary" {...download}>Download</a>
@@ -198,6 +201,23 @@ const sections = [
 </Base>
 
 <script>
+  // Remembers, only in this browser, which version somebody saw last.
+  const fresh = document.querySelector<HTMLElement>('[data-fresh]');
+  if (fresh) {
+    try {
+      const key = `seen-${fresh.dataset.id}`;
+      const seen = localStorage.getItem(key);
+      const now = fresh.dataset.version!;
+      if (seen && seen !== now) {
+        fresh.hidden = false;
+        fresh.textContent = `Updated since your last visit (you saw ${seen})`;
+      }
+      localStorage.setItem(key, now);
+    } catch {
+      // Storage can be switched off. Then there is simply no note.
+    }
+  }
+
   const send = document.querySelector<HTMLButtonElement>('[data-send]');
   if (send && 'share' in navigator && matchMedia('(hover: none) and (pointer: coarse)').matches) {
     send.hidden = false;
@@ -244,6 +264,7 @@ const sections = [
   .get { display: flex; align-items: center; gap: 24px; }
   .get p { color: var(--soft); text-align: right; line-height: 1.45; }
   .get p span { display: block; color: var(--muted); font-size: 15px; }
+  .get p .fresh { color: var(--accent); font-weight: 600; }
   .get .btn { min-width: 180px; }
   .get .view3d { min-width: 0; order: 1; }
 

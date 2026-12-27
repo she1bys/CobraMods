@@ -21,7 +21,18 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   </div>
   <p class="note" role="status" data-note></p>
   <p class="hint" hidden>Drag to turn<span class="touch">, pinch to zoom</span></p>
-  <div class="fact" role="status" data-fact hidden></div>
+  {mod.data.modelPoints && mod.data.modelPoints.length > 1 && (
+    <button class="tour" type="button" data-tour hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>Take the tour</button>
+  )}
+  <div class="fact" data-fact hidden>
+    <div role="status"><strong data-fact-title></strong><span data-fact-text></span></div>
+    <div class="steps" data-fact-steps>
+      <button type="button" data-back aria-label="Previous point"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></button>
+      <span data-count></span>
+      <button type="button" data-next><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+    </div>
+  </div>
+  <div class="line" aria-hidden="true"></div>
   <div class="tools" hidden>
     <div class="chips variants" role="group" aria-label="Paint and liveries" hidden></div>
     <div class="bar">
@@ -123,6 +134,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
 
         el.addEventListener('progress', (e) => {
           const p = Math.round((e as unknown as CustomEvent<{ totalProgress: number }>).detail.totalProgress * 100);
+          stage.style.setProperty('--loaded', String(p / 100));
           if (p < 100) status.textContent = `Loading ${p}%`;
         });
         el.addEventListener('error', fail);
@@ -236,18 +248,70 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
       viewer.jumpCameraToGoal();
     });
 
-    // Points on the car. Tapping one moves closer and explains that part.
+    // Points on the car. Tapping one moves closer and explains that part; the tour visits them all.
     type Point = { label: string; text?: string; spot: string };
+    const points = JSON.parse(stage.dataset.points!) as Point[];
+    const dots: HTMLButtonElement[] = [];
     const fact = find('[data-fact]');
+    const factTitle = find('[data-fact-title]');
+    const factText = find('[data-fact-text]');
+    const factSteps = find('[data-fact-steps]');
+    const next = find<HTMLButtonElement>('[data-next]');
+    const back = find<HTMLButtonElement>('[data-back]');
+    const tour = stage.querySelector<HTMLButtonElement>('[data-tour]');
+    let stop = -1;
+
     const closeFact = () => {
+      stop = -1;
       fact.hidden = true;
-      viewer?.querySelector('.point[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+      if (tour && viewer) tour.hidden = false;
+      for (const d of dots) d.setAttribute('aria-expanded', 'false');
     };
     const metres = (v: string[]) => v.map((n) => `${n}m`).join(' ');
+    const visit = (i: number) => {
+      if (!viewer) return;
+      const p = points[i];
+      const n = p.spot.split(' ');
+      const [nx, ny, nz] = n.slice(3).map(Number);
+      viewer.removeAttribute('auto-rotate');
+      hint.classList.add('gone');
+      // Look straight at the part, but never from below or right above.
+      const sideways = (Math.atan2(nx, nz) * 180) / Math.PI;
+      const down = Math.min(82, Math.max(58, (Math.acos(Math.max(-1, Math.min(1, ny))) * 180) / Math.PI));
+      // On phones the text sits above the part, so aim a little higher to leave it in view.
+      const lift = matchMedia('(max-width: 767px)').matches ? 0.32 : 0;
+      look(`${sideways}deg ${down}deg 2.4m`, metres([n[0], String(Number(n[1]) + lift), n[2]]), '34deg');
+      stop = i;
+      dots[i].setAttribute('aria-expanded', 'true');
+      factTitle.textContent = p.label;
+      factText.textContent = p.text ?? '';
+      factSteps.hidden = points.length < 2;
+      find('[data-count]').textContent = `${i + 1} / ${points.length}`;
+      next.querySelector('b')!.textContent = i === points.length - 1 ? 'Finish' : 'Next';
+      back.disabled = i === 0;
+      if (tour) tour.hidden = true;
+      fact.hidden = false;
+    };
+    tour?.addEventListener('click', () => {
+      visit(0);
+      next.focus({ preventScroll: true });
+    });
+    next.addEventListener('click', () => {
+      if (stop < points.length - 1) visit(stop + 1);
+      else {
+        look(START);
+        tour?.focus({ preventScroll: true });
+      }
+    });
+    back.addEventListener('click', () => {
+      if (stop < 1) return;
+      visit(stop - 1);
+      if (back.disabled) next.focus({ preventScroll: true });
+    });
+
     const showPoints = (el: ModelViewerElement) => {
-      (JSON.parse(stage.dataset.points!) as Point[]).forEach((p, i) => {
+      points.forEach((p, i) => {
         const n = p.spot.split(' ');
-        const [nx, ny, nz] = n.slice(3).map(Number);
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'point';
@@ -257,28 +321,11 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
         b.dataset.visibilityAttribute = 'visible';
         b.setAttribute('aria-label', p.label);
         b.setAttribute('aria-expanded', 'false');
-        b.addEventListener('click', () => {
-          const open = b.getAttribute('aria-expanded') === 'true';
-          el.removeAttribute('auto-rotate');
-          hint.classList.add('gone');
-          if (open) {
-            look(START);
-            return;
-          }
-          // Look straight at the part, but never from below or right above.
-          const sideways = (Math.atan2(nx, nz) * 180) / Math.PI;
-          const down = Math.min(82, Math.max(58, (Math.acos(Math.max(-1, Math.min(1, ny))) * 180) / Math.PI));
-          look(`${sideways}deg ${down}deg 2.4m`, metres(n.slice(0, 3)), '34deg');
-          b.setAttribute('aria-expanded', 'true');
-          const title = document.createElement('strong');
-          title.textContent = p.label;
-          const words = document.createElement('span');
-          words.textContent = p.text ?? '';
-          fact.replaceChildren(title, words);
-          fact.hidden = false;
-        });
+        b.addEventListener('click', () => (stop === i ? look(START) : visit(i)));
+        dots.push(b);
         el.append(b);
       });
+      if (tour) tour.hidden = false;
 
       // For the owner: with ?points in the address, clicking the car copies that spot.
       if (!new URLSearchParams(location.search).has('points')) return;
@@ -292,9 +339,10 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
         await navigator.clipboard?.writeText(spot).catch(() => {});
         closeFact();
         note.classList.remove('show');
-        const code = document.createElement('code');
-        code.textContent = spot;
-        fact.replaceChildren('Copied. Paste it as the spot in the admin panel:', code);
+        factTitle.textContent = 'Copied';
+        factText.textContent = `Paste this as the spot in the admin panel: ${spot}`;
+        factSteps.hidden = true;
+        if (tour) tour.hidden = true;
         fact.hidden = false;
       });
     };
@@ -483,9 +531,21 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .inside :global(.point) { display: none; }
   @media (hover: hover) { .stage :global(.point:hover::before) { transform: scale(1.25); } }
   .fact { position: absolute; top: 16px; left: 16px; z-index: 1; max-width: min(340px, calc(100% - 32px)); padding: 16px 18px; background: rgb(10 11 10 / 0.88); border-left: 2px solid var(--accent); line-height: 1.45; animation: fact 0.45s var(--ease); }
-  .fact :global(strong) { display: block; font: 700 17px/1.3 var(--display); font-stretch: 118%; margin-bottom: 4px; }
-  .fact :global(span) { color: var(--soft); }
-  .fact :global(code) { display: block; margin-top: 8px; user-select: all; }
+  .fact strong { display: block; font: 700 17px/1.3 var(--display); font-stretch: 118%; margin-bottom: 4px; }
+  .fact span { color: var(--soft); }
+  .steps { display: flex; align-items: center; gap: 4px; margin: 10px -8px -8px; }
+  .steps span { margin-right: auto; font-size: 15px; }
+  .steps button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
+  .steps button:disabled { opacity: 0.3; cursor: default; }
+  .steps b { font-weight: 600; }
+  .steps svg { width: 18px; height: 18px; }
+  .tour { position: absolute; top: 16px; left: 16px; z-index: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px 8px 12px; border: 1px solid var(--text); background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.3s, border-color 0.3s; }
+  .tour svg { fill: currentColor; stroke: none; width: 20px; height: 20px; }
+  @media (hover: hover) { .tour:hover { background: var(--accent); border-color: var(--accent); } }
+  .inside .tour { display: none; }
+  /* A thin line fills up while the car loads */
+  .line { position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(var(--loaded, 0)); transform-origin: left; transition: transform 0.3s, opacity 0.6s 0.2s; }
+  .ready .line { opacity: 0; }
   @keyframes fact { from { opacity: 0; transform: translateX(-12px); } }
   .icons button[aria-pressed='true']:not([data-full]) { border-color: var(--accent); color: var(--accent); }
   .tools :global(button:focus-visible) { outline-offset: -3px; }
@@ -497,6 +557,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .note.show { opacity: 1; transform: none; }
   .hint .touch { display: none; }
   @media (hover: none) { .hint .touch { display: inline; } }
+  @media (max-width: 767px) { .hint { top: 72px; } }
 
   .full { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; }
   .leave, .full .enter { display: none; }

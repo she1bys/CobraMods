@@ -7,6 +7,7 @@ const { mod } = Astro.props;
 const items = await Promise.all(
   mod.data.gallery!.map(async ({ image, alt }, i) => ({
     image,
+    caption: alt,
     alt: alt ?? `${mod.data.title}, picture ${i + 1}`,
     full: await getImage({ src: image, format: 'webp', quality: 84, width: Math.min(image.width, 2400) }),
   })),
@@ -33,6 +34,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     {items.map((item) => (
       <figure>
         <img data-src={item.full.src} width={item.full.attributes.width} height={item.full.attributes.height} alt={item.alt} decoding="async" />
+        {item.caption && <figcaption aria-hidden="true">{item.caption}</figcaption>}
       </figure>
     ))}
   </div>
@@ -134,7 +136,8 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
   .lightbox { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #050605; color: var(--text); overflow: hidden; overscroll-behavior: contain; }
   .track { height: 100%; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; }
   .track::-webkit-scrollbar { display: none; }
-  figure { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: 72px clamp(0px, 5vw, 80px); }
+  figcaption { position: absolute; inset: auto 0 0; padding: 0 clamp(72px, 12vw, 200px) 26px; text-align: center; color: var(--soft); text-wrap: balance; pointer-events: none; }
+  figure { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: 72px clamp(0px, 5vw, 80px); }
   figure img { max-width: 100%; max-height: calc(100dvh - 144px); width: auto; height: auto; object-fit: contain; }
   .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 12px var(--gutter); pointer-events: none; }
   .bar p { font: 600 16px/1 var(--display); font-stretch: 112%; }
@@ -145,6 +148,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
   svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @media (max-width: 767px) {
     figure { padding-inline: 0; }
+    figcaption { padding: 0 20px calc(84px + env(safe-area-inset-bottom)); }
     /* A swipeable strip: bigger pictures and a much shorter page. The next one peeks in. */
     .gallery { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
     .gallery::-webkit-scrollbar { display: none; }

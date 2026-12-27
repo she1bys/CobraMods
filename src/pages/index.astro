@@ -29,7 +29,7 @@ const latest = getLatest(mods, featured);
     >
       <Fragment slot="actions">
         <a class="btn primary" href={modUrl(featured)}>View this mod</a>
-        <a class="btn" href="/mods/">All mods</a>
+        {featured.data.model ? <a class="btn" href={`${modUrl(featured)}#model`}>View in 3D</a> : <a class="btn" href="/mods/">All mods</a>}
       </Fragment>
       <SpecStrip items={[
         { label: 'Game', value: featured.data.game },

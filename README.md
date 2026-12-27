@@ -10,6 +10,7 @@ You only need this file to run the site, add mods and put it online.
 - [Edit, hide or remove a mod](#edit-hide-or-remove-a-mod)
 - [Add a 3D model](#add-a-3d-model)
 - [Upload a mod file to GitHub Releases](#upload-a-mod-file-to-github-releases)
+- [Announce mods on Discord](#announce-mods-on-discord)
 - [Put the site online](#put-the-site-online)
 - [Connect cobramods.com](#connect-cobramodscom)
 - [Change links and text](#change-links-and-text)
@@ -175,6 +176,7 @@ In the admin panel, open the mod, choose the file under **3D model** and save. B
 - *Parts are missing or inside out:* in Blender, select the part in Edit Mode, press `A`, then `Shift+N`.
 - *Everything is white or grey:* the textures weren't connected when you exported.
 - *The car lies on its side:* rotate it upright and repeat step 1.4.
+- *The "Front" button shows the back:* turn the car 180 degrees around the vertical axis and repeat step 1.4.
 
 ## Upload a mod file to GitHub Releases
 
@@ -194,6 +196,16 @@ Don't put ZIP files in this repository. Attach them to a release:
 7. Paste it as `downloadUrl` in the mod's `index.md`.
 
 Releases must be in a **public** repository, or visitors can't download the file.
+
+## Announce mods on Discord
+
+The site can post in your Discord by itself when you publish a mod or give one a new version number. The post has the cover picture, tagline and link. Drafts are never announced. To switch it on:
+
+1. In Discord, open your server's **Server Settings**, then **Integrations**, **Webhooks** and **New Webhook**. Choose the channel and click **Copy Webhook URL**.
+2. In this repository on GitHub, open **Settings**, **Secrets and variables**, **Actions** and click **New repository secret**.
+3. Name it `DISCORD_WEBHOOK`, paste the address as the secret and save.
+
+Treat the address like a password, because anyone who has it can post in your channel. To stop the posts, delete the secret or the webhook.
 
 ## Put the site online
 
@@ -277,7 +289,7 @@ New games and categories appear in the filters by themselves. If two mods only d
 | `coverAlt` | Describes the cover for people who can't see it |
 | `coverImageMobile` | Separate cover for phones |
 | `focusPoint` | Which part of the cover to keep in view, such as `"70% 50%"` |
-| `gallery` | List of images |
+| `gallery` | List of images. A picture's `alt` text is also its caption in full screen |
 | `model` | A `.glb` file that visitors can turn around in 3D. See [Add a 3D model](#add-a-3d-model) |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |

@@ -31,7 +31,21 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # Optional. Add this secret to post new mods to Discord (see README.md).
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
     steps:
+      - name: Get the announcement script
+        if: env.DISCORD_WEBHOOK != ''
+        uses: actions/checkout@v7
+      - name: Remember which mods are live
+        if: env.DISCORD_WEBHOOK != ''
+        continue-on-error: true
+        run: node scripts/announce.mjs save
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Announce new mods on Discord
+        if: env.DISCORD_WEBHOOK != ''
+        continue-on-error: true
+        run: node scripts/announce.mjs announce

@@ -15,14 +15,22 @@ const { mod, url, size } = Astro.props;
       <p role="status" data-status>Loads {size}</p>
     </div>
   </div>
+  <p class="hint" hidden>Drag to turn<span class="touch">, pinch to zoom</span></p>
   <div class="tools" hidden>
-    <div class="variants" role="group" aria-label="Paint and liveries" hidden></div>
+    <div class="chips variants" role="group" aria-label="Paint and liveries" hidden></div>
     <div class="bar">
-      <p class="hint">Drag to turn<span class="touch">, pinch to zoom</span></p>
-      <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
-      <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
-      <button type="button" data-reset aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.200-5.100M5 4v4h4" /></svg></button>
-      <button type="button" data-full aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="leave" d="m5 5 14 14M19 5 5 19" /></svg></button>
+      <div class="chips" role="group" aria-label="Camera position">
+        <button type="button" data-view="-18deg 80deg">Front</button>
+        <button type="button" data-view="-90deg 82deg">Side</button>
+        <button type="button" data-view="-200deg 78deg">Back</button>
+        <button type="button" data-view="-90deg 8deg">Top</button>
+      </div>
+      <div class="icons">
+        <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+        <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
+        <button type="button" data-reset aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.200-5.100M5 4v4h4" /></svg></button>
+        <button type="button" data-full aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="leave" d="m5 5 14 14M19 5 5 19" /></svg></button>
+      </div>
     </div>
   </div>
 </div>
@@ -37,9 +45,11 @@ const { mod, url, size } = Astro.props;
     const status = find('[data-status]');
     const load = find<HTMLButtonElement>('[data-load]');
     const tools = find('.tools');
+    const hint = find('.hint');
     const full = find<HTMLButtonElement>('[data-full]');
     // Narrow screens need more distance, or the car's ends leave the picture while it turns.
-    const START = `-38deg 77deg ${matchMedia('(max-width: 767px)').matches ? 108 : 82}%`;
+    const DISTANCE = `${matchMedia('(max-width: 767px)').matches ? 108 : 82}%`;
+    const START = `-38deg 77deg ${DISTANCE}`;
     let viewer: ModelViewerElement | undefined;
     let tries = 0;
 
@@ -51,12 +61,9 @@ const { mod, url, size } = Astro.props;
       status.textContent = 'The 3D model could not be shown. Check your connection, or try another browser.';
     };
 
-    const start = async () => {
-      if (viewer || load.disabled) return;
-      load.disabled = true;
-      status.textContent = 'Loading';
-      try {
-        // Read by the viewer as it starts. Without this it fetches decoders from Google's servers.
+    const prepare = () => {
+      // Read by the viewer as it starts. Without this it fetches decoders from Google's servers.
+      if (!('ModelViewerElement' in window)) {
         Object.assign(window, {
           ModelViewerElement: {
             dracoDecoderLocation: '/vendor/3d/',
@@ -64,7 +71,16 @@ const { mod, url, size } = Astro.props;
             meshoptDecoderLocation: 'data:text/javascript,', // already part of the viewer
           },
         });
-        await import('@google/model-viewer');
+      }
+      return import('@google/model-viewer');
+    };
+
+    const start = async () => {
+      if (viewer || load.disabled) return;
+      load.disabled = true;
+      status.textContent = 'Loading';
+      try {
+        await prepare();
 
         const el = document.createElement('model-viewer') as ModelViewerElement;
         viewer = el;
@@ -98,12 +114,15 @@ const { mod, url, size } = Astro.props;
         el.addEventListener('error', fail);
         el.addEventListener('camera-change', (e) => {
           // Stop turning by itself once somebody takes over.
-          if ((e as CustomEvent<{ source: string }>).detail.source === 'user-interaction') el.removeAttribute('auto-rotate');
+          if ((e as CustomEvent<{ source: string }>).detail.source !== 'user-interaction') return;
+          el.removeAttribute('auto-rotate');
+          hint.classList.add('gone');
         });
         el.addEventListener('load', () => {
           showVariants(el);
           stage.classList.add('ready');
           tools.hidden = false;
+          hint.hidden = false;
           poster.inert = true;
           if (document.activeElement === load || document.activeElement === document.body) el.focus({ preventScroll: true });
         }, { once: true });
@@ -133,6 +152,7 @@ const { mod, url, size } = Astro.props;
       const mark = (name: string) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)));
       box.replaceChildren(...buttons);
       box.hidden = false;
+      stage.classList.add('many');
       el.variantName = names[0];
       mark(names[0]);
     };
@@ -176,15 +196,31 @@ const { mod, url, size } = Astro.props;
         viewer.removeAttribute('auto-rotate');
       });
     }
-    find('[data-reset]').addEventListener('click', () => {
+    const look = (orbit: string) => {
       if (!viewer) return;
-      viewer.cameraOrbit = START;
+      viewer.resetTurntableRotation();
+      viewer.cameraOrbit = orbit;
       viewer.cameraTarget = 'auto auto auto';
       viewer.fieldOfView = 'auto';
-      viewer.resetTurntableRotation();
-    });
+    };
+    find('[data-reset]').addEventListener('click', () => look(START));
+    for (const b of stage.querySelectorAll<HTMLElement>('[data-view]')) {
+      b.addEventListener('click', () => {
+        viewer?.removeAttribute('auto-rotate');
+        look(`${b.dataset.view} ${DISTANCE}`);
+      });
+    }
+
+    // Fetch the viewer's code as soon as somebody reaches for the button, so it starts sooner.
+    const opener = document.querySelector('[data-open-3d]');
+    for (const b of [load, opener]) {
+      b?.addEventListener('pointerenter', prepare, { once: true });
+      b?.addEventListener('focus', prepare, { once: true });
+    }
     // The button at the top of the page scrolls here and starts loading.
-    document.querySelector('[data-open-3d]')?.addEventListener('click', start);
+    opener?.addEventListener('click', start);
+    // A link from another page, such as the home page, can ask for 3D directly.
+    if (location.hash === '#model') start();
   }
 </script>
 
@@ -201,16 +237,19 @@ const { mod, url, size } = Astro.props;
   .ask .btn:disabled { opacity: 0.7; cursor: progress; }
 
   .tools { position: absolute; inset: auto 0 0; padding: 12px; pointer-events: none; display: grid; gap: 8px; }
-  .bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-  .bar button, .variants button { pointer-events: auto; }
-  .hint { margin: 0 auto 0 8px; font-size: 15px; color: var(--soft); }
-  .hint .touch { display: none; }
-  .bar button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; background: rgb(10 11 10 / 0.55); cursor: pointer; transition: border-color 0.3s; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .icons, .chips { display: flex; gap: 6px; pointer-events: auto; }
+  .icons { margin-left: auto; }
+  .chips { overflow-x: auto; scrollbar-width: none; }
+  .icons button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; background: rgb(10 11 10 / 0.55); cursor: pointer; transition: border-color 0.3s; }
+  .chips :global(button) { flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.3s; }
+  .chips :global(button[aria-pressed='true']) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  .tools :global(button:focus-visible) { outline-offset: -3px; }
+  @media (hover: hover) { .icons button:hover, .chips :global(button:hover) { border-color: var(--text); } }
   svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .variants { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 4px 8px; pointer-events: auto; }
-  .variants :global(button) { flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.3s; }
-  .variants :global(button[aria-pressed='true']) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
-  @media (hover: hover) { .bar button:hover, .variants :global(button:hover) { border-color: var(--text); } }
+  .hint { position: absolute; inset: 18px 0 auto; text-align: center; font-size: 15px; color: var(--soft); pointer-events: none; transition: opacity 0.5s; }
+  .gone { opacity: 0; }
+  .hint .touch { display: none; }
   @media (hover: none) { .hint .touch { display: inline; } }
 
   .full { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; }
@@ -221,6 +260,7 @@ const { mod, url, size } = Astro.props;
   @media (max-width: 767px) {
     .stage:not(.full) { aspect-ratio: 5 / 6; margin: 0 calc(var(--gutter) * -1); }
     /* Room for the buttons, so they never cover the car */
-    .stage :global(model-viewer) { height: calc(100% - 112px); }
+    .stage :global(model-viewer) { height: calc(100% - 124px); }
+    .stage.many :global(model-viewer) { height: calc(100% - 176px); }
   }
 </style>

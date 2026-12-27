@@ -4,7 +4,7 @@ import { isoDate, modUrl, type Mod } from '../lib/mods';
 
 interface Props { mod: Mod; eager?: boolean }
 const { mod, eager } = Astro.props;
-const { title, tagline, game, category, version, releaseDate, draft } = mod.data;
+const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---
 
 <li
@@ -20,7 +20,7 @@ const { title, tagline, game, category, version, releaseDate, draft } = mod.data
   <p>{tagline}</p>
   <ul class="facts">
     {draft && <li>Draft</li>}
-    <li>{category}</li><li>{game}</li><li>Version {version}</li>
+    <li>{category}</li><li>{game}</li><li>Version {version}</li>{model && <li>3D view</li>}
   </ul>
 </li>
 

@@ -12,6 +12,8 @@ interface Props {
   image?: { src: string; width: number; height: number; alt: string };
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Where the page sits, shown by search engines above the result. */
+  crumbs?: { name: string; path: string }[];
   /** The page starts with a full-bleed image that sits behind the header. */
   overlay?: boolean;
 }
@@ -21,9 +23,21 @@ const {
   image = { src: '/og-default.jpg', width: 1200, height: 630, alt: `${site.name} logo` },
   type = 'website',
   noindex = false,
+  crumbs,
   overlay = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const facts = [
+  Astro.url.pathname === '/' && {
+    '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('/'), description: site.description,
+    publisher: { '@type': 'Organization', name: site.name, url: abs('/'), logo: abs('/icon-192.png') },
+  },
+  crumbs && {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  },
+].filter(Boolean);
 const ogImage = new URL(image.src, Astro.site).href;
 ---
 
@@ -58,6 +72,8 @@ const ogImage = new URL(image.src, Astro.site).href;
         sessionStorage.setItem('intro', '1');
       } catch {}
     </script>
+    {/* "<" is escaped so that no title can ever end the script early. */}
+    {facts.map((f) => <script is:inline type="application/ld+json" set:html={JSON.stringify(f).replaceAll('<', '\\u003c')} />)}
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

@@ -11,7 +11,7 @@ import SpecStrip from '../../components/SpecStrip.astro';
 import Video from '../../components/Video.astro';
 import { coverAlt, formatDate, getMods, getRelated, isoDate, type Mod } from '../../lib/mods';
 import { getModel } from '../../lib/model';
-import { DEFAULT_GAME } from '../../lib/shared';
+import { DEFAULT_GAME, downloadLink } from '../../lib/shared';
 
 export async function getStaticPaths() {
   const mods = await getMods();
@@ -27,6 +27,7 @@ const model = getModel(mod);
 const isBeam = d.game === DEFAULT_GAME;
 const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
 
+const download = downloadLink(d.downloadUrl);
 const specs = d.specs ?? [];
 const features = d.features ?? [];
 const steps = d.installSteps?.length
@@ -68,13 +69,14 @@ const sections = [
   title={`${d.title} | ${d.category} mod for ${d.game} | Cobra Mods`}
   description={d.tagline}
   type="article"
+  crumbs={[{ name: 'Mods', path: '/mods/' }, { name: d.title, path: Astro.url.pathname }]}
   image={{ src: og.src, width: 1200, height: 630, alt: coverAlt(mod) }}
   overlay
 >
   <Hero title={d.title} tagline={d.tagline} image={d.coverImage} mobileImage={d.coverImageMobile} focus={d.focusPoint} alt={coverAlt(mod)}>
     <div slot="actions" class="get" data-get>
-      <p>{file}</p>
-      <a class="btn primary" href={d.downloadUrl}>Download</a>
+      <p>{file}{d.gameVersion && <span>For {d.game} {d.gameVersion}</span>}</p>
+      <a class="btn primary" {...download}>Download</a>
       {model && <a class="btn view3d" href="#model" data-open-3d>View in 3D</a>}
       {/* The game runs on a PC, so phones also offer to pass the page on. */}
       <button class="btn send" type="button" data-send hidden>Send to my PC</button>
@@ -89,7 +91,7 @@ const sections = [
 
   <nav class="toc" aria-label="On this page" data-toc>
     <div class="toc-links">{sections.map((x) => <a class="draw" href={`#${x.id}`}>{x.label}</a>)}</div>
-    <div class="toc-get" inert><span>{d.title}</span><a class="btn primary" href={d.downloadUrl}>Download</a></div>
+    <div class="toc-get" inert><span>{d.title}</span><a class="btn primary" {...download}>Download</a></div>
   </nav>
 
   {(model || specs.length > 0) && (
@@ -143,7 +145,7 @@ const sections = [
     <section class="panel carbon rise" style="--d:1">
       <h2 class="title">Download</h2>
       <dl>{details.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
-      <a class="btn primary" href={d.downloadUrl}>{d.fileSize ? `Download, ${d.fileSize}` : 'Download'}</a>
+      <a class="btn primary" {...download}>{d.fileSize ? `Download, ${d.fileSize}` : 'Download'}</a>
       {d.extraLinks && d.extraLinks.length > 0 && <ul class="links">{d.extraLinks.map((l) => <li><a class="inline-link" href={l.url}>{l.label}</a></li>)}</ul>}
     </section>
   </div>
@@ -191,7 +193,7 @@ const sections = [
 
   <div class="dock carbon quiet" data-dock inert>
     <p><strong>{d.title}</strong><span>{file}</span></p>
-    <a class="btn primary" href={d.downloadUrl}>Download</a>
+    <a class="btn primary" {...download}>Download</a>
   </div>
 </Base>
 
@@ -240,7 +242,8 @@ const sections = [
 
 <style>
   .get { display: flex; align-items: center; gap: 24px; }
-  .get p { color: var(--soft); }
+  .get p { color: var(--soft); text-align: right; line-height: 1.45; }
+  .get p span { display: block; color: var(--muted); font-size: 15px; }
   .get .btn { min-width: 180px; }
   .get .view3d { min-width: 0; order: 1; }
 

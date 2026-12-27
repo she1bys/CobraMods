@@ -15,7 +15,7 @@ const { mods } = Astro.props; // one, two or three
       <div class="info">
         <h3 class="badge-name"><a href={modUrl(mod)}>{mod.data.title}</a></h3>
         <p class="tagline">{mod.data.tagline}</p>
-        <ul class="facts"><li>{mod.data.category}</li><li>{mod.data.game}</li><li>Version {mod.data.version}</li></ul>
+        <ul class="facts"><li>{mod.data.category}</li><li>{mod.data.game}</li><li>Version {mod.data.version}</li>{mod.data.model && <li>3D view</li>}</ul>
       </div>
     </li>
   ))}

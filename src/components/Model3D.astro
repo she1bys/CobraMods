@@ -34,6 +34,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
         <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
         <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
         <button type="button" data-reset aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.200-5.100M5 4v4h4" /></svg></button>
+        <button type="button" data-night aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z" /></svg></button>
         <button type="button" data-photo aria-label="Save a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.500" /></svg></button>
         <button type="button" data-full aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="leave" d="m5 5 14 14M19 5 5 19" /></svg></button>
       </div>
@@ -43,6 +44,8 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
 
 <script>
   import type { ModelViewerElement } from '@google/model-viewer';
+
+  type Material = NonNullable<ModelViewerElement['model']>['materials'][number];
 
   const stage = document.querySelector<HTMLElement>('[data-stage]');
   if (stage) {
@@ -219,6 +222,40 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
       });
     }
 
+    // Night: the studio lights fade and the car's own lamps shine.
+    const night = find<HTMLButtonElement>('[data-night]');
+    const calmly = matchMedia('(prefers-reduced-motion: reduce)');
+    const strengths = new Map<Material, number>();
+    let level = 0; // 0 is the studio, 1 is night
+    let fade = 0;
+    const lightTo = (to: number) => {
+      if (!viewer?.model) return;
+      if (!strengths.size) {
+        for (const m of viewer.model.materials) if (m.emissiveFactor.some((c) => c > 0)) strengths.set(m, m.emissiveStrength ?? 1);
+      }
+      const apply = (v: number) => {
+        level = v;
+        viewer!.exposure = 1 - 0.86 * v;
+        viewer!.shadowIntensity = 1.1 - 0.8 * v;
+        for (const [m, base] of strengths) m.setEmissiveStrength(base * (1 + 13 * v));
+        stage.style.setProperty('--night', String(v));
+      };
+      cancelAnimationFrame(fade);
+      const from = level;
+      const begin = performance.now();
+      const step = (now: number) => {
+        const t = calmly.matches ? 1 : Math.min(1, (now - begin) / 900);
+        apply(from + (to - from) * t * t * (3 - 2 * t));
+        if (t < 1) fade = requestAnimationFrame(step);
+      };
+      fade = requestAnimationFrame(step);
+    };
+    night.addEventListener('click', () => {
+      const on = night.getAttribute('aria-pressed') !== 'true';
+      night.setAttribute('aria-pressed', String(on));
+      lightTo(on ? 1 : 0);
+    });
+
     // Save what is on screen as a picture, with the site's name on it for sharing.
     const note = find('[data-note]');
     let noteTimer = 0;
@@ -268,6 +305,8 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
       c.fillStyle = light;
       c.fillRect(-2, -2, 4, 4);
       c.restore();
+      c.fillStyle = `rgb(3 4 4 / ${0.82 * level})`;
+      c.fillRect(0, 0, w, h);
       c.drawImage(car, 0, 0, w, h);
       const size = w * 0.042;
       const pad = w * 0.028;
@@ -328,7 +367,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
 </script>
 
 <style>
-  .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(70% 60% at 50% 62%, #353a36, #161916 62%, #0d0f0d); }
+  .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(rgb(3 4 4 / calc(0.82 * var(--night, 0))) 0 0), radial-gradient(70% 60% at 50% 62%, #353a36, #161916 62%, #0d0f0d); }
   .stage :global(model-viewer) { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
   .stage :global(model-viewer:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
   .poster { position: absolute; inset: 0; background: var(--surface); transition: opacity 0.7s ease-out, visibility 0.7s; }
@@ -351,6 +390,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .icons button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; background: rgb(10 11 10 / 0.55); cursor: pointer; transition: border-color 0.3s; }
   .chips :global(button) { flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.3s; }
   .chips :global(button[aria-pressed='true']) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  .icons button[aria-pressed='true']:not([data-full]) { border-color: var(--accent); color: var(--accent); }
   .tools :global(button:focus-visible) { outline-offset: -3px; }
   @media (hover: hover) { .icons button:hover, .chips :global(button:hover) { border-color: var(--text); } }
   svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }

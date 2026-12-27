@@ -34,6 +34,10 @@ export function getRelated(mods: Mod[], current: Mod, max = 2): Mod[] {
     .slice(0, max);
 }
 
+/** The preview for Discord and other sites. The code at the end changes with the cover, so they fetch it again. */
+export const shareImage = (mod: Mod) =>
+  `/mods/${mod.id}/share.jpg?v=${mod.data.coverImage.src.match(/\.([\w-]+)\.\w+$/)?.[1] ?? '1'}`;
+
 export const modUrl = (mod: Mod) => `/mods/${mod.id}/`;
 
 export const coverAlt = ({ data }: Mod) =>

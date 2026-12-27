@@ -347,6 +347,12 @@ mods → my-car data does not match collection schema.
 - **The Actions page says Pages is not enabled:** do steps 1 and 2 of [Put the site online](#put-the-site-online), then run the workflow again.
 - **A mod is missing from the live site:** look for `draft: true` in its `index.md`.
 
+## The weekly check
+
+Every Wednesday, GitHub checks the live site by itself: the pages, the 3D models, the PDF and whether the Discord invite still works. If something is broken, the **Weekly site check** in the **Actions** tab fails and GitHub emails you. Open it to read what is wrong. It can't check downloads on ModsFire, because that site blocks automatic visitors.
+
+You can run it at any time: open **Actions**, **Weekly site check** and click **Run workflow**. GitHub pauses weekly checks when nothing in the repository changes for 60 days. One click in the **Actions** tab turns them back on.
+
 ## Licenses
 
 The 3D viewer is Google's `model-viewer`, under the Apache License 2.0.

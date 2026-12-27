@@ -1,5 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CopyButton from '../../components/CopyButton.astro';
@@ -10,7 +9,7 @@ import Model3D from '../../components/Model3D.astro';
 import ModGrid from '../../components/ModGrid.astro';
 import SpecStrip from '../../components/SpecStrip.astro';
 import Video from '../../components/Video.astro';
-import { coverAlt, formatDate, getMods, getRelated, isoDate, type Mod } from '../../lib/mods';
+import { coverAlt, formatDate, getMods, getRelated, isoDate, shareImage, type Mod } from '../../lib/mods';
 import { getModel } from '../../lib/model';
 import { DEFAULT_GAME, downloadLink } from '../../lib/shared';
 
@@ -23,7 +22,6 @@ const { mod, related } = Astro.props;
 const d = mod.data;
 const { Content } = await render(mod);
 const hasText = Boolean(mod.body?.trim());
-const og = await getImage({ src: d.coverImage, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 82 });
 const model = getModel(mod);
 const isBeam = d.game === DEFAULT_GAME;
 const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
@@ -71,7 +69,7 @@ const sections = [
   description={d.tagline}
   type="article"
   crumbs={[{ name: 'Mods', path: '/mods/' }, { name: d.title, path: Astro.url.pathname }]}
-  image={{ src: og.src, width: 1200, height: 630, alt: coverAlt(mod) }}
+  image={{ src: shareImage(mod), width: 1200, height: 630, alt: coverAlt(mod) }}
   overlay
 >
   <Hero title={d.title} tagline={d.tagline} image={d.coverImage} mobileImage={d.coverImageMobile} focus={d.focusPoint} alt={coverAlt(mod)}>
@@ -250,8 +248,9 @@ const sections = [
   .get .view3d { min-width: 0; order: 1; }
 
   /* Room for the page menu when jumping to a part */
-  .section[id] { scroll-margin-top: 20px; }
-  section[id]:not(.section) { scroll-margin-top: 104px; }
+  @media (min-width: 900px) { :global(html) { scroll-padding-top: 88px; } }
+  .section[id] { scroll-margin-top: -44px; }
+  section[id]:not(.section) { scroll-margin-top: 40px; }
   h2.title { font-size: clamp(26px, 2.6vw, 38px); margin-bottom: 24px; }
 
   /* Page menu */
@@ -318,7 +317,8 @@ const sections = [
     .duo { gap: 56px; }
     .duo :global(.stage:not(.full)) { flex: none; min-height: 0; aspect-ratio: 16 / 10; }
     .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-    section[id]:not(.section) { scroll-margin-top: 92px; }
+    .section[id] { scroll-margin-top: 0; }
+    section[id]:not(.section) { scroll-margin-top: 24px; }
     .dock {
       position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-strong);

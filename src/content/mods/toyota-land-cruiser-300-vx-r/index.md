@@ -1,7 +1,7 @@
 ---
 title: "Toyota Land Cruiser 300 VX-R"
 tagline: "Gulf-spec Land Cruiser 300 VX-R for BeamNG.drive, made for Kuwait roads and desert: twin-turbo V6 petrol or diesel, six versions."
-draft: true
+draft: false
 featured: false
 game: "BeamNG.drive"
 category: "Car"

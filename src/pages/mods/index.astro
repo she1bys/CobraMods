@@ -8,6 +8,8 @@ import { getMods, uniqueValues } from '../../lib/mods';
 const mods = await getMods();
 const games = uniqueValues(mods, 'game');
 const categories = uniqueValues(mods, 'category');
+// With only a few mods, everything fits on one screen and filters would just be in the way.
+const filters = mods.length >= 5;
 const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
 ---
 
@@ -15,33 +17,37 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
   <PageHead title="Mods" text={mods.length ? undefined : 'Nothing is published yet. New mods will appear here.'} />
   {mods.length > 0 && (
     <div class="wrap">
-      <form class="filters" role="search" aria-label="Find a mod">
-        <div class="search">
-          <label for="q">Search</label>
-          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Name or keyword" />
+      {filters && (<Fragment>
+        <form class="filters" role="search" aria-label="Find a mod">
+          <div class="search">
+            <label for="q">Search</label>
+            <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Name or keyword" />
+          </div>
+          <div>
+            <label for="game">Game</label>
+            <select id="game" name="game"><option value="">All games</option>{games.map((g) => <option>{g}</option>)}</select>
+          </div>
+          <div>
+            <label for="category">Category</label>
+            <select id="category" name="category"><option value="">All categories</option>{categories.map((c) => <option>{c}</option>)}</select>
+          </div>
+          <div>
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort"><option value="">Newest</option><option value="name">Name</option></select>
+          </div>
+        </form>
+        <div class="status">
+          <p class="muted" aria-live="polite" data-count>{count}</p>
+          <button class="text-link clear" type="button" data-clear hidden>Clear filters</button>
         </div>
-        <div>
-          <label for="game">Game</label>
-          <select id="game" name="game"><option value="">All games</option>{games.map((g) => <option>{g}</option>)}</select>
-        </div>
-        <div>
-          <label for="category">Category</label>
-          <select id="category" name="category"><option value="">All categories</option>{categories.map((c) => <option>{c}</option>)}</select>
-        </div>
-        <div>
-          <label for="sort">Sort by</label>
-          <select id="sort" name="sort"><option value="">Newest</option><option value="name">Name</option></select>
-        </div>
-      </form>
-      <div class="status">
-        <p class="muted" aria-live="polite" data-count>{count}</p>
-        <button class="text-link clear" type="button" data-clear hidden>Clear filters</button>
-      </div>
+      </Fragment>)}
       <ModGrid mods={mods} eager />
-      <div class="none" data-none hidden>
-        <h2>No mods match</h2>
-        <p class="lead">Try a different word, or clear the filters to see everything.</p>
-      </div>
+      {filters && (
+        <div class="none" data-none hidden>
+          <h2>No mods match</h2>
+          <p class="lead">Try a different word, or clear the filters to see everything.</p>
+        </div>
+      )}
     </div>
   )}
   <DiscordBand />

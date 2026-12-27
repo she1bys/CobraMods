@@ -286,7 +286,7 @@ Put text in quotes, above all version numbers: `version: "1.0"`.
 | `coverImage` | `./cover.jpg` |
 | `downloadUrl` | `"https://..."` |
 
-New games and categories appear in the filters by themselves. If two mods only differ in capital letters, such as `Car` and `car`, they share one filter.
+Search and filters appear on the Mods page once you have five mods. New games and categories appear in the filters by themselves. If two mods only differ in capital letters, such as `Car` and `car`, they share one filter.
 
 **Optional.** Leave out what you don't need, and that part of the page disappears.
 

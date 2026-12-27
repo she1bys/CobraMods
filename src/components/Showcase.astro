@@ -3,17 +3,16 @@ import Model3D from './Model3D.astro';
 import { modUrl, type Mod } from '../lib/mods';
 
 // The home page's "Latest release" when there is one mod and it has a 3D model:
-// the live car, instead of the same picture as in the hero.
+// the live car, instead of the same picture and text as in the hero.
 interface Props { mod: Mod; url: string; size: string }
 const { mod, url, size } = Astro.props;
-const { title, tagline, category, game, version, specs } = mod.data;
+const { title, category, game, version, specs } = mod.data;
 ---
 
 <div class="showcase">
   <Model3D mod={mod} url={url} size={size} />
   <div class="info rise">
     <h3 class="badge-name">{title}</h3>
-    <p>{tagline}</p>
     {specs && specs.length > 0 ? (
       <dl>{specs.slice(0, 4).map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
     ) : (
@@ -28,8 +27,7 @@ const { title, tagline, category, game, version, specs } = mod.data;
   .showcase :global(.stage:not(.full)) { aspect-ratio: auto; min-height: clamp(400px, 38vw, 580px); }
   .info { display: flex; flex-direction: column; }
   h3 { font-size: clamp(24px, 2.6vw, 38px); margin-bottom: 14px; }
-  p { color: var(--soft); }
-  dl { margin: 24px 0; flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); }
+  dl { margin: 10px 0 24px; flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); }
   dl div { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   dt { color: var(--muted); }
   dd { font: 700 17px/1.35 var(--display); font-stretch: 115%; text-align: right; }

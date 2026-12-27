@@ -502,9 +502,10 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(rgb(3 4 4 / calc(0.82 * var(--night, 0))) 0 0), radial-gradient(70% 60% at 50% 62%, #353a36, #161916 62%, #0d0f0d); }
   .stage :global(model-viewer) { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
   .stage :global(model-viewer:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
-  .poster { position: absolute; inset: 0; background: var(--surface); transition: opacity 0.7s ease-out, visibility 0.7s; }
+  .poster { position: absolute; inset: 0; transition: opacity 0.7s ease-out, visibility 0.7s; }
   .poster :global(picture), .poster :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-  .poster :global(picture) { opacity: 1; }
+  /* The preview shows the whole car, about where the 3D one appears, and melts into the background */
+  .poster :global(picture) { position: absolute; inset: 0; height: auto; margin: auto 0; aspect-ratio: 16 / 9; opacity: 1; -webkit-mask: linear-gradient(transparent, #000 28%, #000 66%, transparent); mask: linear-gradient(transparent, #000 28%, #000 66%, transparent); }
   .ready .poster { opacity: 0; visibility: hidden; }
   /* Loading by itself: the picture stays clear, with a quiet progress note below the car */
   .auto .poster :global(img) { opacity: 0.8; }
@@ -566,9 +567,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   :global(.no-scroll) { overflow: hidden; }
   @media (max-width: 767px) {
     .stage:not(.full) { aspect-ratio: 5 / 6; margin: 0 calc(var(--gutter) * -1); }
-    /* The preview shows the whole car, in the place where the 3D one appears */
-    .poster { background: #0d0f0d; }
-    .poster :global(picture) { position: absolute; inset: 0 0 124px; height: auto; margin: auto 0; aspect-ratio: 16 / 9; }
+    .poster :global(picture) { bottom: 124px; }
     /* Room for the buttons, so they never cover the car */
     .stage :global(model-viewer) { height: calc(100% - 124px); }
     .stage.many :global(model-viewer) { height: calc(100% - 176px); }

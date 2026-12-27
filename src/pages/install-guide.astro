@@ -9,30 +9,31 @@ import PageHead from '../components/PageHead.astro';
 const pdf = '/cobra-mods-installation-guide.pdf';
 const pdfSize = `${Math.round(statSync(`./public${pdf}`).size / 1024)} KB`;
 const docs = 'https://documentation.beamng.com';
+// Each problem has its own address, such as /install-guide/#no-texture, to send to somebody who needs it.
 const fixes = [
-  { title: 'The mod doesn’t show up in the game', steps: [
+  { id: 'not-showing', title: 'The mod doesn’t show up in the game', steps: [
     'Check that the ZIP is in the mods folder of your user folder, not in the folder where the game is installed.',
     'Make sure you moved the original ZIP and did not extract it.',
     'Open the Mods Manager in the game and check that the mod is enabled.',
     'Compare the mod’s game version with yours. An outdated mod may not load.',
   ] },
-  { title: '“No Texture” or “No Material” surfaces', steps: [
+  { id: 'no-texture', title: '“No Texture” or “No Material” surfaces', steps: [
     'Disable all mods in the Mods Manager.',
     'In the launcher, open Support Tools and choose Clear Cache.',
     'Start the game. If the problem is gone, turn your mods back on a few at a time to find the one causing it.',
     'Delete that mod and clear the cache once more.',
   ] },
-  { title: 'The game crashes, or loading never finishes', steps: [
+  { id: 'crash', title: 'The game crashes, or loading never finishes', steps: [
     'In the launcher, open Support Tools and start Safe Mode. It runs the game with a temporary empty user folder, so none of your mods load.',
     'If the game works in Safe Mode, something in your user folder is the cause, often a mod.',
     'Clear the cache, then add your mods back a few at a time.',
   ] },
-  { title: 'A car behaves strangely, or sounds are missing', steps: [
+  { id: 'strange-car', title: 'A car behaves strangely, or sounds are missing', steps: [
     'Check that the mod was made for your version of the game.',
     'Disable your other mods and try again. Two mods can conflict with each other.',
     'BeamNG recommends using no more than 20 to 30 mods at the same time.',
   ] },
-  { title: 'Mods stopped working after a game update', steps: [
+  { id: 'after-update', title: 'Mods stopped working after a game update', steps: [
     'Major updates clean up the user folder automatically. Files the game doesn’t recognize are moved to a backup folder next to the current one.',
     'Clear the cache from Support Tools in the launcher.',
     'Look for a newer version of the mod. When you update one by hand, remove the old ZIP so you don’t have both.',
@@ -80,7 +81,12 @@ const sources = [
   <section class="section">
     <h2 class="rise">Common fixes</h2>
     <div class="fixes">
-      {fixes.map((f) => <div class="rise"><h3>{f.title}</h3><ul>{f.steps.map((s) => <li>{s}</li>)}</ul></div>)}
+      {fixes.map((f) => (
+        <details id={f.id}>
+          <summary><h3>{f.title}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+          <ul>{f.steps.map((s) => <li>{s}</li>)}</ul>
+        </details>
+      ))}
     </div>
     <p class="muted sources">
       Checked on 27 December 2026 against the official BeamNG documentation:{' '}
@@ -90,6 +96,23 @@ const sources = [
 
   <DiscordBand title="Still stuck?" text="Tell me which mod it is, your game version and what you see on screen." />
 </Base>
+
+<script>
+  // A link to one problem opens it, and opening one puts its link in the address bar.
+  const show = () => {
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  for (const d of document.querySelectorAll<HTMLDetailsElement>('.fixes details')) {
+    d.querySelector('summary')!.addEventListener('click', () => {
+      // Runs before the browser switches it, so "open" is still the old state.
+      if (!d.open) history.replaceState(null, '', `#${d.id}`);
+      else if (location.hash === `#${d.id}`) history.replaceState(null, '', location.pathname);
+    });
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
 
 <style>
   .pdf { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
@@ -108,11 +131,20 @@ const sources = [
   aside dd :global(.copy) { flex: none; }
   aside dt { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
   .fixes { margin-top: 36px; }
-  .fixes > div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px var(--gap); padding: 32px 0; border-top: 1px solid var(--line-strong); }
-  .fixes h3 { max-width: 20ch; }
-  .fixes ul { padding-left: 18px; color: var(--soft); max-width: 66ch; }
+  .fixes details { border-top: 1px solid var(--line-strong); scroll-margin-top: 24px; }
+  .fixes summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 76px; padding: 16px 0; cursor: pointer; list-style: none; transition: color 0.3s; }
+  .fixes summary::-webkit-details-marker { display: none; }
+  .fixes summary svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.5; transition: transform 0.4s var(--ease); }
+  .fixes details[open] summary svg { transform: rotate(45deg); }
+  @media (hover: hover) { .fixes summary:hover { color: var(--accent); } }
+  .fixes ul { padding: 4px 48px 32px 18px; color: var(--soft); max-width: 66ch; }
   .fixes li + li { margin-top: 8px; }
   .fixes li::marker { color: var(--muted); }
   .sources { padding-top: 24px; border-top: 1px solid var(--line-strong); font-size: 15px; max-width: none; }
-  @media (max-width: 767px) { .guide, .fixes > div { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) {
+    .guide { grid-template-columns: minmax(0, 1fr); }
+    .fixes summary { min-height: 68px; }
+    .fixes ul { padding-right: 0; }
+  }
+  @media print { .fixes details::details-content { content-visibility: visible; block-size: auto; } }
 </style>

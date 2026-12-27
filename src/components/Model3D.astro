@@ -11,7 +11,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
 
 {/* The 3D car loads by itself when the visitor scrolls near it, so the page still opens quickly.
     With data saving on, or a very slow connection, it waits for the button instead. */}
-<div class="stage" data-stage data-src={url} data-alt={`3D model of ${mod.data.title}`} data-mark={mark.src} data-file={`${mod.id}-cobramods`}>
+<div class="stage" data-stage data-src={url} data-alt={`3D model of ${mod.data.title}`} data-mark={mark.src} data-file={`${mod.id}-cobramods`} data-points={JSON.stringify(mod.data.modelPoints ?? [])} data-inside={mod.data.modelInside}>
   <div class="poster">
     <Cover mod={mod} sizes="(max-width: 767px) 100vw, 92vw" decorative />
     <div class="ask">
@@ -21,6 +21,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   </div>
   <p class="note" role="status" data-note></p>
   <p class="hint" hidden>Drag to turn<span class="touch">, pinch to zoom</span></p>
+  <div class="fact" role="status" data-fact hidden></div>
   <div class="tools" hidden>
     <div class="chips variants" role="group" aria-label="Paint and liveries" hidden></div>
     <div class="bar">
@@ -29,6 +30,7 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
         <button type="button" data-view="-90deg 82deg">Side</button>
         <button type="button" data-view="-200deg 78deg">Back</button>
         <button type="button" data-view="-90deg 8deg">Top</button>
+        {mod.data.modelInside && <button type="button" data-in>Inside</button>}
       </div>
       <div class="icons">
         <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
@@ -100,6 +102,8 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
           alt: stage.dataset.alt!,
           'camera-controls': true,
           'camera-orbit': START,
+          'min-camera-orbit': 'auto auto 0.02m',
+          'max-field-of-view': '72deg',
           'max-camera-orbit': 'auto 93deg auto',
           'touch-action': 'pan-y', // scrolling the page still works on phones
           'interaction-prompt': 'none',
@@ -127,8 +131,10 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
           if ((e as CustomEvent<{ source: string }>).detail.source !== 'user-interaction') return;
           el.removeAttribute('auto-rotate');
           hint.classList.add('gone');
+          closeFact();
         });
         el.addEventListener('load', () => {
+          showPoints(el);
           showVariants(el);
           stage.classList.add('ready');
           tools.hidden = false;
@@ -207,12 +213,90 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
         viewer.removeAttribute('auto-rotate');
       });
     }
-    const look = (orbit: string) => {
+    const look = (orbit: string, target = 'auto auto auto', fov = 'auto') => {
       if (!viewer) return;
+      const wasInside = stage.classList.contains('inside');
+      stage.classList.remove('inside');
       viewer.resetTurntableRotation();
       viewer.cameraOrbit = orbit;
-      viewer.cameraTarget = 'auto auto auto';
-      viewer.fieldOfView = 'auto';
+      viewer.cameraTarget = target;
+      viewer.fieldOfView = fov;
+      // Step out of the car at once, instead of flying through its bodywork.
+      if (wasInside) viewer.jumpCameraToGoal();
+      closeFact();
+    };
+
+    // The driver's seat: the camera sits at the driver's eyes and dragging looks around.
+    stage.querySelector('[data-in]')?.addEventListener('click', () => {
+      if (!viewer) return;
+      const [x, y, z] = stage.dataset.inside!.split(' ');
+      viewer.removeAttribute('auto-rotate');
+      look('180deg 82deg 0.03m', `${x}m ${y}m ${z}m`, '70deg');
+      stage.classList.add('inside');
+      viewer.jumpCameraToGoal();
+    });
+
+    // Points on the car. Tapping one moves closer and explains that part.
+    type Point = { label: string; text?: string; spot: string };
+    const fact = find('[data-fact]');
+    const closeFact = () => {
+      fact.hidden = true;
+      viewer?.querySelector('.point[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+    };
+    const metres = (v: string[]) => v.map((n) => `${n}m`).join(' ');
+    const showPoints = (el: ModelViewerElement) => {
+      (JSON.parse(stage.dataset.points!) as Point[]).forEach((p, i) => {
+        const n = p.spot.split(' ');
+        const [nx, ny, nz] = n.slice(3).map(Number);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'point';
+        b.slot = `hotspot-${i + 1}`;
+        b.dataset.position = metres(n.slice(0, 3));
+        b.dataset.normal = metres(n.slice(3));
+        b.dataset.visibilityAttribute = 'visible';
+        b.setAttribute('aria-label', p.label);
+        b.setAttribute('aria-expanded', 'false');
+        b.addEventListener('click', () => {
+          const open = b.getAttribute('aria-expanded') === 'true';
+          el.removeAttribute('auto-rotate');
+          hint.classList.add('gone');
+          if (open) {
+            look(START);
+            return;
+          }
+          // Look straight at the part, but never from below or right above.
+          const sideways = (Math.atan2(nx, nz) * 180) / Math.PI;
+          const down = Math.min(82, Math.max(58, (Math.acos(Math.max(-1, Math.min(1, ny))) * 180) / Math.PI));
+          look(`${sideways}deg ${down}deg 2.4m`, metres(n.slice(0, 3)), '34deg');
+          b.setAttribute('aria-expanded', 'true');
+          const title = document.createElement('strong');
+          title.textContent = p.label;
+          const words = document.createElement('span');
+          words.textContent = p.text ?? '';
+          fact.replaceChildren(title, words);
+          fact.hidden = false;
+        });
+        el.append(b);
+      });
+
+      // For the owner: with ?points in the address, clicking the car copies that spot.
+      if (!new URLSearchParams(location.search).has('points')) return;
+      say('Click a spot on the car to copy it');
+      el.removeAttribute('auto-rotate');
+      el.addEventListener('click', async (e) => {
+        if ((e.target as HTMLElement).closest('.point')) return;
+        const hit = el.positionAndNormalFromPoint(e.clientX, e.clientY);
+        if (!hit) return;
+        const spot = [hit.position, hit.normal].flatMap((v) => [v.x, v.y, v.z]).map((v) => +v.toFixed(3)).join(' ');
+        await navigator.clipboard?.writeText(spot).catch(() => {});
+        closeFact();
+        note.classList.remove('show');
+        const code = document.createElement('code');
+        code.textContent = spot;
+        fact.replaceChildren('Copied. Paste it as the spot in the admin panel:', code);
+        fact.hidden = false;
+      });
     };
     find('[data-reset]').addEventListener('click', () => look(START));
     for (const b of stage.querySelectorAll<HTMLElement>('[data-view]')) {
@@ -390,6 +474,19 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .icons button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; background: rgb(10 11 10 / 0.55); cursor: pointer; transition: border-color 0.3s; }
   .chips :global(button) { flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.3s; }
   .chips :global(button[aria-pressed='true']) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  /* Points on the car */
+  .stage :global(.point) { --dot: 14px; position: relative; display: block; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s; }
+  .stage :global(.point::before) { content: ''; position: absolute; inset: calc(50% - var(--dot) / 2); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1.5px rgb(10 11 10 / 0.75), 0 0 0 6px rgb(236 237 232 / 0.32), 0 0 12px rgb(0 0 0 / 0.7); transition: background-color 0.3s, transform 0.3s var(--ease); }
+  .stage :global(.point[aria-expanded='true']::before) { background: var(--accent); transform: scale(1.25); }
+  .stage :global(.point:not([data-visible])) { opacity: 0; pointer-events: none; }
+  .stage :global(.point:focus-visible) { opacity: 1; outline: 2px solid var(--accent); outline-offset: -4px; }
+  .inside :global(.point) { display: none; }
+  @media (hover: hover) { .stage :global(.point:hover::before) { transform: scale(1.25); } }
+  .fact { position: absolute; top: 16px; left: 16px; z-index: 1; max-width: min(340px, calc(100% - 32px)); padding: 16px 18px; background: rgb(10 11 10 / 0.88); border-left: 2px solid var(--accent); line-height: 1.45; animation: fact 0.45s var(--ease); }
+  .fact :global(strong) { display: block; font: 700 17px/1.3 var(--display); font-stretch: 118%; margin-bottom: 4px; }
+  .fact :global(span) { color: var(--soft); }
+  .fact :global(code) { display: block; margin-top: 8px; user-select: all; }
+  @keyframes fact { from { opacity: 0; transform: translateX(-12px); } }
   .icons button[aria-pressed='true']:not([data-full]) { border-color: var(--accent); color: var(--accent); }
   .tools :global(button:focus-visible) { outline-offset: -3px; }
   @media (hover: hover) { .icons button:hover, .chips :global(button:hover) { border-color: var(--text); } }

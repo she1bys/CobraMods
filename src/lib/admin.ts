@@ -24,6 +24,12 @@ const modFields: Field[] = [
   { name: 'coverImageMobile', label: 'Cover image for phones', widget: 'image', required: false, hint: 'Optional upright picture, about 1080 x 1350.' },
   { name: 'focusPoint', label: 'Focus point', widget: 'string', required: false, pattern: ['^\\d{1,3}% \\d{1,3}%$', 'Write two percentages, such as 70% 50%'], hint: 'If the cover is cut off, choose what stays in view: across, then down. For example 70% 50% keeps the right side.' },
   { name: 'model', label: '3D model', widget: 'file', required: false, media_libraries: { all: { max_file_size: 25 * 1024 * 1024 } }, hint: 'A .glb file, best below 15 MB. Visitors can turn the car around on its page. They can also save the file, so only use a model you may share. See the README for how to export it.' },
+  { name: 'modelPoints', label: 'Points on the 3D model', label_singular: 'Point', widget: 'list', required: false, collapsed: true, summary: '{{fields.label}}', hint: 'Dots on the car that visitors tap to read more. To find a spot, open the mod’s page, add **?points** to the end of the address and click the car.', fields: [
+    { name: 'label', label: 'Title', widget: 'string', hint: 'For example Rear wing.' },
+    { name: 'text', label: 'Text', widget: 'string', required: false, hint: 'One or two short sentences.' },
+    { name: 'spot', label: 'Spot', widget: 'string', pattern: ['^-?\\d+(\\.\\d+)?( -?\\d+(\\.\\d+)?){5}$', 'Paste the six numbers from the mod’s page'], hint: 'Paste the numbers you copied from the car.' },
+  ] },
+  { name: 'modelInside', label: 'Inside view', widget: 'string', required: false, pattern: ['^-?\\d+(\\.\\d+)?( -?\\d+(\\.\\d+)?){2}$', 'Three numbers, such as 0.36 1.02 -0.3'], hint: 'Adds an Inside button to the 3D viewer. Three numbers for the driver’s eyes: sideways, height and forward. 0.36 1.02 -0.3 is a good start for a left-hand drive car that faces forward.' },
   { name: 'body', label: 'Description', widget: 'markdown', required: false },
   { name: 'gallery', label: 'Gallery', label_singular: 'Picture', widget: 'list', required: false, collapsed: true, summary: '{{fields.alt}}', fields: [
     { name: 'image', label: 'Picture', widget: 'image' },

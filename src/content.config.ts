@@ -59,6 +59,9 @@ const date = (name: string) =>
 const list = <T extends z.ZodType>(name: string, item: T) =>
   z.array(item, { error: `"${name}" must be a list. Start each item on its own line with a dash.` });
 
+/** A text with this many numbers, separated by spaces. */
+const NUMBERS = (count: number) => new RegExp(`^-?\\d+(\\.\\d+)?( -?\\d+(\\.\\d+)?){${count - 1}}$`);
+
 /** Spec values such as 450 or 7.5 may be written without quotes. */
 const looseText = (name: string) => z.preprocess((v) => (typeof v === 'number' ? String(v) : v), text(name));
 
@@ -103,6 +106,24 @@ const mods = defineCollection({
           text('model').regex(/\.glb$/i, {
             error: '"model" must be a .glb file. In Blender, export as glTF 2.0 with the format "glTF Binary (.glb)".',
           }),
+        ),
+
+        modelInside: optional(
+          text('modelInside').regex(NUMBERS(3), {
+            error: '"modelInside" must be three numbers: the position of the driver\'s eyes, such as "0.36 1.02 -0.3".',
+          }),
+        ),
+        modelPoints: optional(
+          list(
+            'modelPoints',
+            z.strictObject({
+              label: text('label'),
+              text: optional(text('text')),
+              spot: text('spot').regex(NUMBERS(6), {
+                error: '"spot" must be the six numbers you get by adding ?points to the address of the mod page and clicking the car.',
+              }),
+            }),
+          ),
         ),
 
         // Optional: details

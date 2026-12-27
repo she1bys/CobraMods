@@ -171,6 +171,14 @@ In the admin panel, open the mod, choose the file under **3D model** and save. B
 
 **Liveries:** if the file contains material variants (Blender's glTF add-on has a **Material Variants** option in its settings), each one becomes a button in the viewer.
 
+**Points on the car:** visitors can tap dots to read about a part. To add one:
+
+1. Open the mod's page and add `?points` to the end of the address, for example `cobramods.com/mods/my-car/?points`.
+2. Turn the car and click the exact spot. Its six numbers are copied for you.
+3. In the admin panel, open the mod, add an item under **Points on the 3D model**, give it a title and text, and paste the numbers under **Spot**.
+
+**Inside view:** under **Inside view**, enter three numbers for the driver's eyes: sideways, height and forward, in metres. `0.36 1.02 -0.3` suits a left-hand drive car. If you see the seat or the roof, change them a little and try again.
+
 **If it looks wrong**
 
 - *Parts are missing or inside out:* in Blender, select the part in Edit Mode, press `A`, then `Shift+N`.
@@ -292,6 +300,8 @@ New games and categories appear in the filters by themselves. If two mods only d
 | `focusPoint` | Which part of the cover to keep in view, such as `"70% 50%"` |
 | `gallery` | List of images. A picture's `alt` text is also its caption in full screen |
 | `model` | A `.glb` file that visitors can turn around in 3D. See [Add a 3D model](#add-a-3d-model) |
+| `modelPoints` | Dots on the 3D car, each with a `label`, `text` and `spot` |
+| `modelInside` | Adds an Inside button to the 3D viewer, such as `"0.36 1.02 -0.3"` |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |
 | `installSteps` | Replaces the standard install steps, which are only for BeamNG.drive. Add them for other games |

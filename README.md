@@ -112,7 +112,7 @@ The command creates the folder and an `index.md` file. Open `index.md`, write th
 
 - Use JPG, PNG or WebP. The site makes smaller, faster versions for you.
 - The cover should be 1920 x 1080. Below 1200 px wide it may look blurry.
-- **If the car is cut off on phones**, do one of these:
+- Phones show the whole cover at the top of the page. For more impact there, or if a picture is cut off elsewhere:
   - Set `focusPoint`, for example `focusPoint: "70% 50%"`. The first number goes from left (0%) to right (100%), the second from top to bottom.
   - Add a separate upright picture for phones, about 1080 x 1350: `coverImageMobile: ./cover-mobile.jpg`
 
@@ -298,6 +298,6 @@ mods → my-car data does not match collection schema.
 
 ## Licenses
 
-The fonts are free under the SIL Open Font License: Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil. The plain "I" and "0" in headings come from Mona Sans, and its license is in `src/assets/fonts/plain-i0-LICENSE.txt`.
+The fonts are free under the SIL Open Font License: Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil. Headings use a trimmed copy of Hubot Sans to save data, with a plain "I" and "0" from Mona Sans. Both licenses are in `src/assets/fonts/`.
 
 Cobra Mods is an unofficial fan project. It is not affiliated with any game developer or car manufacturer.

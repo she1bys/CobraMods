@@ -18,6 +18,10 @@ const { items } = Astro.props;
     dl::before { animation: line 1.3s 0.5s var(--ease) both; }
     dt, dd { animation: cell 0.8s calc(0.7s + var(--i) * 0.09s) var(--ease) both; }
   }
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    dl::before { animation-delay: 0.2s; animation-duration: 0.9s; }
+    dt, dd { animation-delay: calc(0.3s + var(--i) * 0.06s); animation-duration: 0.6s; }
+  }
   @keyframes line { from { transform: scaleX(0); } }
   @keyframes cell { from { opacity: 0; transform: translateY(14px); } }
   @media (max-width: 599px) {

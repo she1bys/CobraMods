@@ -17,7 +17,7 @@ const total = items.length;
 <div class="gallery" data-gallery>
   {items.map((item, i) => (
     <a class="frame rise" style={`--d:${i % 3}`} href={item.full.src} aria-label={`Open picture ${i + 1} of ${total}: ${item.alt}`}>
-      <Picture src={item.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 800, 1280, 1600, 1920].filter((w) => w <= item.image.width)} sizes="(max-width: 767px) 100vw, 60vw" alt="" loading="lazy" />
+      <Picture src={item.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 800, 1280, 1600, 1920].filter((w) => w <= item.image.width)} sizes="(max-width: 767px) 86vw, 60vw" alt="" loading="lazy" />
     </a>
   ))}
 </div>
@@ -106,6 +106,14 @@ const total = items.length;
     box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
     box.addEventListener('click', (e) => (e.target as HTMLElement).tagName === 'FIGURE' && box.close());
     box.addEventListener('close', () => links[index].focus());
+    // Swipe down to close, as in a phone's photo app. Not while zoomed in.
+    let start: Touch | undefined;
+    track.addEventListener('touchstart', (e) => (start = e.touches.length === 1 ? e.touches[0] : undefined), { passive: true });
+    track.addEventListener('touchend', (e) => {
+      const end = e.changedTouches[0];
+      if (!start || (visualViewport?.scale ?? 1) > 1.05) return;
+      if (end.clientY - start.clientY > 90 && Math.abs(end.clientX - start.clientX) < 60) box.close();
+    });
     addEventListener('resize', () => box.open && go(index, true));
   }
 </script>
@@ -130,7 +138,12 @@ const total = items.length;
   svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @media (max-width: 767px) {
     figure { padding-inline: 0; }
-    .gallery { margin: 0 calc(var(--gutter) * -1); gap: 4px; }
+    /* A swipeable strip: bigger pictures and a much shorter page. The next one peeks in. */
+    .gallery { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .gallery::-webkit-scrollbar { display: none; }
+    .gallery a, .gallery a:first-child:nth-last-child(odd) { flex: 0 0 86%; aspect-ratio: 16 / 10; scroll-snap-align: start; }
+    .gallery a:only-child { flex-basis: 100%; }
+    :global(.js) .gallery a.rise { opacity: 1; transform: none; }
     /* Arrows move to the bottom, within reach of a thumb */
     .controls button[data-prev], .controls button[data-next] { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); }
     .controls button[data-prev] { left: 12px; }

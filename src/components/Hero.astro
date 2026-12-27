@@ -97,5 +97,19 @@ const size = title.length > 34 ? 'xlong' : title.length > 18 ? 'long' : '';
   }
   @media (max-width: 599px) {
     .actions { display: grid; }
+    /* Without an upright phone cover, show the whole picture below the header, so no car is cut off */
+    .hero:not(.tall) .media { aspect-ratio: auto; max-height: none; padding-top: 58px; }
+    .hero:not(.tall) .media picture { aspect-ratio: 16 / 9; height: auto; }
+    .hero:not(.tall) .media::before { top: 58px; height: 56px; background: linear-gradient(var(--bg), transparent); }
+    .hero:not(.tall) .media::after { inset: 72% 0 0; }
+    .hero:not(.tall) .content { margin-top: -6px; }
+  }
+  /* Phones: get to the button faster */
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    .hero::after { animation-duration: 0.7s; }
+    h1 span { animation-duration: 0.8s; animation-delay: 0.05s; }
+    .row p, .actions { animation-duration: 0.6s; animation-delay: 0.12s; }
+    .actions { animation-delay: 0.18s; }
+    .media { animation: none; }
   }
 </style>

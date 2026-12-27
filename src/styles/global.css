@@ -1,25 +1,28 @@
+/* The display font is Hubot Sans, trimmed to the weights and widths used here so phones
+   download half as much (license: fonts/display-LICENSE.txt).
+   Keep the weight and stretch ranges of these three the same, or browsers won't combine them. */
 @font-face {
-  font-family: 'Hubot Sans';
-  src: url('@fontsource-variable/hubot-sans/files/hubot-sans-latin-wdth-normal.woff2') format('woff2');
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
+  font-family: 'Cobra Display';
+  src: url('../assets/fonts/display.woff2') format('woff2');
+  font-weight: 600 700;
+  font-stretch: 100% 125%;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Hubot Sans';
+  font-family: 'Cobra Display';
   src: url('@fontsource-variable/hubot-sans/files/hubot-sans-latin-ext-wdth-normal.woff2') format('woff2');
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
+  font-weight: 600 700;
+  font-stretch: 100% 125%;
   font-display: swap;
   unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF;
 }
 /* Hubot Sans only has a slab "I" and a slashed zero. These two plain
    characters come from its sister typeface (see fonts/plain-i0-LICENSE.txt). */
 @font-face {
-  font-family: 'Hubot Sans';
+  font-family: 'Cobra Display';
   src: url('../assets/fonts/plain-i0.woff2') format('woff2');
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
+  font-weight: 600 700;
+  font-stretch: 100% 125%;
   font-display: swap;
   unicode-range: U+30, U+49;
 }
@@ -52,14 +55,15 @@
   --gutter: clamp(20px, 4.4vw, 64px);
   --gap: clamp(20px, 3.2vw, 48px);
   --section: clamp(80px, 8.4vw, 120px);
-  --display: 'Hubot Sans', 'Display Fallback', Arial, sans-serif;
+  --display: 'Cobra Display', 'Display Fallback', Arial, sans-serif;
   --body: 'Hanken Grotesk', Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 899px) { html { scroll-padding-top: 92px; } }
 body {
   min-height: 100svh;
   display: flex;
@@ -98,7 +102,7 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(28px, 3vw, 40px); }
 .lead { color: var(--soft); font-size: clamp(18px, 1.5vw, 20px); max-width: 52ch; text-wrap: pretty; }
 .muted { color: var(--muted); }
-.text-link { display: inline-block; padding: 10px 0 3px; white-space: nowrap; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--ease); }
+.text-link { display: inline-block; padding: 13px 0 4px; white-space: nowrap; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--ease); }
 .text-link:hover, .text-link:focus-visible { background-size: 100% 1px, 100% 1px; }
 /* Menu links: the line draws itself in */
 .draw { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); }
@@ -136,6 +140,12 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
   .btn:hover::before { transform: none; transform-origin: left; }
 }
 .btn:active { transform: scale(0.98); }
+/* Touch screens can't hover, so buttons answer the press itself */
+@media (hover: none) {
+  .btn:active { color: var(--bg); }
+  .btn:active::before { transform: none; transform-origin: left; transition-duration: 0.2s; }
+  .zoom:active .frame img, a.frame:active img { transform: scale(1.03); transition-duration: 0.5s; }
+}
 
 /* Small facts separated by thin rules */
 .facts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -13px; clip-path: inset(0 0 0 13px); color: var(--muted); font-size: 15px; line-height: 1.4; }

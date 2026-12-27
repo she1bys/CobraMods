@@ -45,6 +45,8 @@ const sheet = [
     <div slot="actions" class="get" data-get>
       <p>{file}</p>
       <a class="btn primary" href={d.downloadUrl}>Download</a>
+      {/* The game runs on a PC, so phones also offer to pass the page on. */}
+      <button class="btn send" type="button" data-send hidden>Send to my PC</button>
     </div>
     <SpecStrip items={[
       { label: 'Game', value: d.game },
@@ -141,6 +143,15 @@ const sheet = [
 </Base>
 
 <script>
+  const send = document.querySelector<HTMLButtonElement>('[data-send]');
+  if (send && 'share' in navigator && matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    send.hidden = false;
+    send.addEventListener('click', () => {
+      // Closing the share sheet without choosing anything is not an error.
+      navigator.share({ title: document.title, url: location.origin + location.pathname }).catch(() => {});
+    });
+  }
+
   // On phones, a download bar slides in once the main button is out of view.
   const get = document.querySelector('[data-get]');
   const dock = document.querySelector<HTMLElement>('[data-dock]');
@@ -187,7 +198,9 @@ const sheet = [
   .dock { display: none; }
   @media (max-width: 899px) {
     .get { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
-    .get p { text-align: center; font-size: 16px; }
+    .get p { order: 2; text-align: center; font-size: 16px; }
+    .get .primary { order: 3; }
+    .get .send { order: 1; }
     .intro, .split { grid-template-columns: minmax(0, 1fr); }
     .features:not(:first-child) { margin-top: 48px; }
     .dock {

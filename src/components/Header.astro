@@ -86,6 +86,13 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   @keyframes item { from { opacity: 0; transform: translateY(24px); } }
   @keyframes fade { from { opacity: 0; transform: translateY(12px); } }
 
+  @media (max-width: 899px) {
+    :global(.js) header { position: sticky; top: 0; transition: transform 0.4s var(--ease), background-color 0.3s; }
+    :global(.js) header.overlay { position: fixed; }
+    :global(.js) header.solid { background: var(--bg); box-shadow: 0 1px var(--line); }
+    :global(.js) header.away { transform: translateY(-102%); }
+  }
+  @media (max-width: 899px) and (max-height: 480px) { header { padding-block: 8px; } }
   @media (max-width: 767px) {
     header { gap: 12px; padding: 12px var(--gutter); }
     .desktop { display: none; }

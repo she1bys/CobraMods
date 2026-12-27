@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
-import hubot from '@fontsource-variable/hubot-sans/files/hubot-sans-latin-wdth-normal.woff2?url';
+import display from '../assets/fonts/display.woff2?url';
 import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
-import plain from '../assets/fonts/plain-i0.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../config';
@@ -41,7 +40,7 @@ const ogImage = new URL(image.src, Astro.site).href;
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {[hubot, hanken, plain].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {[display, hanken].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
@@ -79,6 +78,20 @@ const ogImage = new URL(image.src, Astro.site).href;
         { rootMargin: '0px 0px -7% 0px', threshold: 0.1 },
       );
       document.querySelectorAll('.rise, [data-reveal]').forEach((el) => seen.observe(el));
+
+      // Phones: the header steps aside while reading down and returns when scrolling up.
+      const header = document.querySelector('header')!;
+      let last = scrollY;
+      const follow = () => {
+        const y = Math.max(0, scrollY);
+        header.classList.toggle('solid', y > 8);
+        if (Math.abs(y - last) < 6) return;
+        header.classList.toggle('away', y > last && y > 120);
+        last = y;
+      };
+      addEventListener('scroll', follow, { passive: true });
+      header.addEventListener('focusin', () => header.classList.remove('away'));
+      follow();
 
       // On these panels, the light follows the mouse.
       if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {

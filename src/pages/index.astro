@@ -85,11 +85,9 @@ const latest = getLatest(mods, featured);
   .eye { position: absolute; left: 69.13%; top: 5.34%; width: 9.42%; opacity: 0; filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 14px var(--accent)); }
   @media (prefers-reduced-motion: no-preference) {
     .eye { animation: glow 7s 1.2s ease-in-out infinite; }
-    /* The logo is revealed from the ground up, then a light passes over the carbon once */
+    /* The logo is revealed from the ground up */
     :global(.js) .emblem { --wipe: 0%; -webkit-mask: linear-gradient(to top, #000 calc(var(--wipe) - 18%), transparent var(--wipe)); mask: linear-gradient(to top, #000 calc(var(--wipe) - 18%), transparent var(--wipe)); transform: translateY(24px); transition: --wipe 1.7s ease-in-out, transform 1.7s var(--ease); }
     :global(.js) .in .emblem { --wipe: 118%; transform: none; }
-    :global(.js) .plate::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.09) 50%, transparent 58%); transform: translateX(-100%); pointer-events: none; }
-    :global(.js) .plate.in::after { transform: translateX(100%); transition: transform 1.9s 0.7s ease-in-out; }
   }
   .words { align-self: center; padding: 72px var(--gutter); }
   h2 { max-width: 14ch; margin-bottom: 24px; }

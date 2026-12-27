@@ -1,9 +1,13 @@
 ---
+import { statSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import CopyButton from '../components/CopyButton.astro';
 import DiscordBand from '../components/DiscordBand.astro';
 import PageHead from '../components/PageHead.astro';
 
+// The printable version lives in public/. It is a separate file, so update it when the steps here change.
+const pdf = '/cobra-mods-installation-guide.pdf';
+const pdfSize = `${Math.round(statSync(`./public${pdf}`).size / 1024)} KB`;
 const docs = 'https://documentation.beamng.com';
 const fixes = [
   { title: 'The mod doesn’t show up in the game', steps: [
@@ -44,7 +48,9 @@ const sources = [
 ---
 
 <Base title="How to install BeamNG.drive mods | Cobra Mods" description="Install a BeamNG.drive mod step by step, find the mods folder, and fix common problems such as missing textures and crashes.">
-  <PageHead title="Install guide" text="How to install a downloaded mod in BeamNG.drive, and what to try when something goes wrong." />
+  <PageHead title="Install guide" text="How to install a downloaded mod in BeamNG.drive, and what to try when something goes wrong.">
+    <p class="pdf"><a class="btn" href={pdf} download="Cobra-Mods-Installation-Guide.pdf">Download as PDF</a><span class="muted">4 pages to print or share, {pdfSize}</span></p>
+  </PageHead>
 
   <div class="guide">
     <section>
@@ -86,6 +92,7 @@ const sources = [
 </Base>
 
 <style>
+  .pdf { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
   .guide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px clamp(40px, 7vw, 120px); padding: 0 var(--gutter); align-items: start; }
   .guide h2 { font-size: clamp(24px, 2.2vw, 32px); }
   .steps { counter-reset: step; margin-top: 28px; }

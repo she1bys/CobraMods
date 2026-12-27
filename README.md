@@ -255,6 +255,7 @@ Use your GitHub username in the last row, without the repository name. The AAAA 
 | About page text | `src/content/about.md` |
 | Home page text | `src/pages/index.astro` |
 | Install guide | `src/pages/install-guide.astro` |
+| Install guide PDF | `public/cobra-mods-installation-guide.pdf`. It is a separate file and doesn't change with the page |
 | Colors | the top of `src/styles/global.css` |
 | Logo | `src/assets/brand/` |
 

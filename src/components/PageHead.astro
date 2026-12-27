@@ -6,6 +6,7 @@ const { title, text } = Astro.props;
 <div class="page-head">
   <h1><span>{title}</span></h1>
   {text && <p class="lead">{text}</p>}
+  <slot />
 </div>
 
 <style>

@@ -11,7 +11,8 @@ const { eager } = Astro.props;
 <a class="brand" href="/" aria-label={`${site.name}, home`}>
   <span class="mark">
     <span class="sweep"><Image src={head} alt="" height={56} densities={[1, 2, 3]} loading={eager ? 'eager' : 'lazy'} /></span>
-    <img class="eye" src={eye} alt="" width="65" height="41" />
+    <img class="eye pulse" src={eye} alt="" width="65" height="41" />
+    <img class="eye hold" src={eye} alt="" width="65" height="41" />
   </span>
   <span class="words"><span class="word">Cobra</span> <span class="word">Mods</span></span>
 </a>
@@ -30,43 +31,31 @@ const { eager } = Astro.props;
   .brand .mark { position: relative; display: block; flex: none; transform-origin: 60% 100%; }
   .brand .sweep { display: block; }
   .brand .sweep img { display: block; height: var(--mark); width: auto; max-width: none; }
-  /* The eye sits exactly on the logo's own eye and only shows while it glints. */
-  .brand .eye { position: absolute; left: 70.68%; top: 12.21%; width: 11.69%; height: auto; opacity: 0; transition: opacity 0.35s; }
-  .brand .word { display: inline-block; transition: transform 0.45s var(--ease); }
-  .brand:active .eye { opacity: 1; }
+  /* Both sit exactly on the logo's own eye: one glows on a timer, one while pointed at. */
+  .brand .eye { position: absolute; left: 70.68%; top: 12.21%; width: 11.69%; height: auto; opacity: 0; filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 6px var(--accent)); }
+  .brand .hold { transition: opacity 0.35s; }
+  .brand .word { display: inline-block; }
+  .brand:active .hold, .brand:focus-visible .hold { opacity: 1; }
+  @media (hover: hover) { .brand:hover .hold { opacity: 1; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Hover or keyboard focus: the cobra strikes and its eye lights up */
-    .brand:focus-visible .mark { animation: strike 0.6s var(--ease); }
-    .brand:focus-visible .eye { opacity: 1; }
-    @media (hover: hover) {
-      .brand:hover .mark { animation: strike 0.6s var(--ease); }
-      .brand:hover .eye { opacity: 1; }
-      .brand:hover .word { transform: translateX(4px); }
-      .brand:hover .word:last-child { transition-delay: 0.04s; }
-    }
+    /* The eye glows green every 7 seconds, starting as the opening ends */
+    .brand .pulse { animation: glow 7s 1.2s ease-in-out infinite; }
 
-    /* Opening: the cobra rears up, strikes, and the name slides out from behind it */
+    /* Opening: the cobra rears up and the name slides out from behind it */
     .intro header .brand .sweep {
       -webkit-mask: conic-gradient(from 205deg at 56% 80%, #000 calc(var(--sweep) - 60deg), transparent var(--sweep));
       mask: conic-gradient(from 205deg at 56% 80%, #000 calc(var(--sweep) - 60deg), transparent var(--sweep));
       animation: sweep 1.05s 0.1s cubic-bezier(0.4, 0.15, 0.5, 1) both;
     }
-    .intro header .brand .mark { animation: rear 1s 0.15s var(--ease) both, strike 0.6s 1.05s var(--ease); }
-    .intro header .brand .eye { animation: glint 1.3s 1s ease-out both; }
+    .intro header .brand .mark { animation: rear 1s 0.15s var(--ease) both; }
     .intro header .brand .words { clip-path: inset(-20% -20px -20% -2px); }
-    .intro header .brand .word { animation: emerge 0.7s 1.38s var(--ease) both; }
-    .intro header .brand .word:last-child { animation-delay: 1.49s; }
+    .intro header .brand .word { animation: emerge 0.7s 0.9s var(--ease) both; }
+    .intro header .brand .word:last-child { animation-delay: 1.12s; }
   }
   @keyframes sweep { from { --sweep: 0deg; } to { --sweep: 420deg; } }
   @keyframes rear { from { transform: translateY(8px) rotate(-16deg); } to { transform: none; } }
-  @keyframes strike {
-    0% { transform: none; }
-    30% { transform: translateX(-4px) rotate(-8deg); }
-    55% { transform: translateX(6px) rotate(6deg); }
-    100% { transform: none; }
-  }
-  @keyframes glint { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } }
+  @keyframes glow { 0%, 28%, 100% { opacity: 0; } 9%, 17% { opacity: 1; } }
   @keyframes emerge {
     from { clip-path: inset(-20% 100% -20% 0); transform: translateX(-22px); }
     to { clip-path: inset(-20% 0 -20% 0); transform: none; }

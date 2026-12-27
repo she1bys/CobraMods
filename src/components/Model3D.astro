@@ -38,7 +38,8 @@ const { mod, url, size } = Astro.props;
     const load = find<HTMLButtonElement>('[data-load]');
     const tools = find('.tools');
     const full = find<HTMLButtonElement>('[data-full]');
-    const START = '-38deg 77deg 82%';
+    // Narrow screens need more distance, or the car's ends leave the picture while it turns.
+    const START = `-38deg 77deg ${matchMedia('(max-width: 767px)').matches ? 108 : 82}%`;
     let viewer: ModelViewerElement | undefined;
     let tries = 0;
 

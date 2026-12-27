@@ -40,6 +40,14 @@ const modFields: Field[] = [
     { name: 'value', label: 'Value', widget: 'string', hint: 'For example 450 hp.' },
   ] },
   { name: 'features', label: 'Features', label_singular: 'Feature', widget: 'list', required: false, field: { name: 'feature', label: 'Feature', widget: 'string' } },
+  { name: 'variants', label: 'Versions of the car', label_singular: 'Version', widget: 'list', required: false, collapsed: true, summary: '{{fields.name}}', hint: 'For a mod with several versions in the game, such as a petrol and a diesel one. Visitors see them side by side.', fields: [
+    { name: 'name', label: 'Name', widget: 'string' },
+    { name: 'points', label: 'What is different', label_singular: 'Point', widget: 'list', field: { name: 'point', label: 'Point', widget: 'string' } },
+  ] },
+  { name: 'controls', label: 'Controls', label_singular: 'Key', widget: 'list', required: false, collapsed: true, summary: '{{fields.key}}: {{fields.action}}', fields: [
+    { name: 'key', label: 'Key', widget: 'string', hint: 'For example K or Alt+D.' },
+    { name: 'action', label: 'What it does', widget: 'string' },
+  ] },
   { name: 'changelog', label: 'Changelog', label_singular: 'Version', widget: 'list', required: false, collapsed: true, summary: '{{fields.version}}', hint: 'Put the newest version first.', fields: [
     { name: 'version', label: 'Version', widget: 'string' },
     { name: 'date', label: 'Date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', required: false },
@@ -99,6 +107,7 @@ export const config: CmsConfig = {
       create: true,
       preview_path: 'mods/{{slug}}/',
       summary: '{{title}}',
+      description: 'After you publish a mod, get ready-made pictures and a caption for Discord, Instagram and TikTok at [cobramods.com/share-kit](https://cobramods.com/share-kit/).',
       thumbnail: 'coverImage',
       sortable_fields: { fields: ['releaseDate', 'title'], default: { field: 'releaseDate', direction: 'descending' } },
       view_filters: [
@@ -122,6 +131,19 @@ export const config: CmsConfig = {
             name, label, widget: 'string', type: 'url', required: false, pattern: URL_PATTERN,
             hint: 'Leave empty to hide it from the website.',
           })) as Field[],
+        },
+        {
+          name: 'coming',
+          label: 'Coming next',
+          file: 'src/coming.json',
+          format: 'json',
+          fields: [
+            { name: 'mods', label: 'Mods you are working on', label_singular: 'Mod', widget: 'list', required: false, summary: '{{fields.title}}', hint: 'Shown on the home page and on What’s new. With nothing here, the section is hidden. Remove a mod from this list when you publish it.', fields: [
+              { name: 'title', label: 'Name', widget: 'string' },
+              { name: 'text', label: 'Text', widget: 'string', required: false, hint: 'One or two short sentences. Leave out dates you are not sure about.' },
+              { name: 'image', label: 'Teaser picture', widget: 'image', required: false, hint: 'A wide picture, such as 1920 x 1080.' },
+            ] },
+          ],
         },
       ],
     },

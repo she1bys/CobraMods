@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import CopyButton from '../components/CopyButton.astro';
+import PageHead from '../components/PageHead.astro';
+import { getMods, modUrl } from '../lib/mods';
+import { formats } from '../lib/pictures';
+
+// For the owner: pictures and a caption to post, made from each mod's cover. No menu links here.
+const mods = await getMods();
+const kit = mods.map((mod) => ({
+  mod,
+  caption: `${mod.data.title}\n${mod.data.tagline}\n\nFree download: ${new URL(modUrl(mod), Astro.site).href}`,
+}));
+---
+
+<Base title="Share kit | Cobra Mods" description="Pictures and captions for posting Cobra Mods on social media." noindex>
+  <PageHead title="Share kit" text="Pictures and a caption for every mod, ready to post. They update by themselves when you change a mod." />
+  {kit.map(({ mod, caption }) => (
+    <section>
+      <div class="head">
+        <h2 class="badge-name">{mod.data.title}</h2>
+        <CopyButton text={caption} label="Copy caption" />
+      </div>
+      <p class="caption">{caption}</p>
+      <ul class="pictures">
+        {Object.entries(formats).map(([id, f]) => (
+          <li>
+            <a href={`/mods/${mod.id}/post-${id}.jpg`} download={`${mod.id}-${id}.jpg`}>
+              <img src={`/mods/${mod.id}/post-${id}.jpg`} alt={`${mod.data.title} for ${f.name}`} width={f.w} height={f.h} loading="lazy" />
+              <strong>{f.name}</strong><span class="muted">Download, {f.w} x {f.h}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  section { margin: 0 var(--gutter) 72px; padding-top: 28px; border-top: 1px solid var(--line-strong); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; }
+  h2 { font-size: clamp(24px, 2.6vw, 38px); }
+  .caption { white-space: pre-line; margin: 16px 0 28px; color: var(--soft); max-width: 64ch; overflow-wrap: anywhere; }
+  .pictures { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px var(--gap); }
+  img { width: auto; height: clamp(260px, 27vw, 420px); }
+  li, img { max-width: 100%; }
+  strong, span { display: block; }
+  strong { margin-top: 14px; }
+  @media (max-width: 767px) { img { height: auto; width: 100%; } }
+</style>

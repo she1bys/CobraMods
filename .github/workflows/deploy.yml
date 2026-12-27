@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Once a day, so download numbers from GitHub Releases stay up to date.
+    - cron: '41 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +27,8 @@ jobs:
         uses: withastro/action@v6
         with:
           node-version: 24
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only to read the download numbers
 
   deploy:
     needs: build

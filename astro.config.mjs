@@ -7,6 +7,6 @@ export default defineConfig({
   base: '/',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (page) => !page.includes('/admin/') })],
+  integrations: [sitemap({ filter: (page) => !/\/(admin|share-kit)\//.test(page) })],
   build: { inlineStylesheets: 'always' },
 });

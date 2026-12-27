@@ -1,6 +1,6 @@
 ---
 title: "Toyota Land Cruiser 300 VX-R"
-tagline: "Gulf-spec Land Cruiser 300 VX-R for BeamNG.drive, made for Kuwait roads and desert: twin-turbo V6 petrol or diesel, six versions."
+tagline: "Made for Kuwait's roads and desert: a Gulf-spec Land Cruiser for BeamNG.drive, with a twin-turbo V6 petrol or diesel engine and six versions."
 draft: false
 featured: false
 game: "BeamNG.drive"
@@ -43,25 +43,73 @@ specs:
   - label: "Drivetrain"
     value: "Full-time 4WD with low range"
 features:
-  - "VX-R: factory car on 20-inch alloys"
-  - "VX-R 3.3 Diesel: the 700 Nm diesel"
-  - "VX-R Maxxis 900: desert tyres and a small lift"
-  - "VX-R Dune: aired-down Maxxis 900s, 5 cm lift, locked rear axle and full-window Kuwait flag"
-  - "VX-R Kuwait National Day: Kuwait flag on the rear window"
-  - "VX-R Kuwait Heritage: Kuwait's 1915-1961 flag"
   - "Crawl Control, Downhill Assist and Multi-Terrain Select"
   - "Limited-slip rear differential, with centre and rear locks"
-  - "LED lights that fade in and out, daytime strip and running indicators front and rear"
-  - "Kuwait number plates with your own numbers or letters"
   - "Working cabin: doors, windows, sunroof, wipers, gear lever, drive modes, start button, stalks and clickable switches"
   - "Live instrument cluster, map on the touchscreen, and YouTube through a UI app"
-  - "Hood and tailgate open and close with one key"
-  - "Cabin lights that fade in with the headlights"
-  - "Photo hanging behind the mirror on a moving cord (can be removed in the parts menu)"
-  - "Detailed underside: frame, suspension, exhaust and spare wheel"
+  - "LED lights that fade in and out, with a daytime strip and running indicators front and rear"
+  - "Kuwait number plates with your own numbers or letters, and 9 paint colours"
+  - "Hood and tailgate that open and close with one key"
   - "Adjustable ride height, springs, damping and anti-roll bars"
   - "Crumple zones, with bumpers and fenders that can break off"
-  - "9 paint colours"
+  - "Detailed underside: frame, suspension, exhaust and spare wheel"
+  - "Small touches: cabin lights that fade in with the headlights, and a photo on a moving cord behind the mirror (can be removed in the parts menu)"
+variants:
+  - name: "VX-R"
+    points:
+      - "The factory car"
+      - "20-inch alloys"
+  - name: "VX-R 3.3 Diesel"
+    points:
+      - "3.3 L twin-turbo V6 diesel"
+      - "302 hp, 700 Nm"
+  - name: "VX-R Maxxis 900"
+    points:
+      - "Desert tyres"
+      - "A small lift"
+  - name: "VX-R Dune"
+    points:
+      - "Aired-down Maxxis 900 tyres"
+      - "5 cm lift"
+      - "Locked rear axle"
+      - "Full-window Kuwait flag"
+  - name: "VX-R Kuwait National Day"
+    points:
+      - "Kuwait flag on the rear window"
+  - name: "VX-R Kuwait Heritage"
+    points:
+      - "Kuwait's flag from 1915 to 1961"
+controls:
+  - key: "K"
+    action: "Hood"
+  - key: "T"
+    action: "Tailgate"
+  - key: "U"
+    action: "Windows"
+  - key: "O"
+    action: "Sunroof"
+  - key: "G"
+    action: "Wipers"
+  - key: "I"
+    action: "Cabin lights"
+  - key: "Y"
+    action: "Map or YouTube"
+  - key: "Q"
+    action: "Gearbox mode"
+  - key: "B"
+    action: "Centre differential lock"
+  - key: "Alt+D"
+    action: "Rear differential lock"
+  - key: "Alt+A"
+    action: "Low range"
+  - key: "Alt+C"
+    action: "Crawl Control"
+  - key: "Alt+H"
+    action: "Downhill Assist"
+  - key: "Alt+T"
+    action: "Terrain, or speed while crawling"
+  - key: "Alt+N"
+    action: "Fog lights"
 changelog:
   - version: "7"
     changes:
@@ -83,8 +131,6 @@ credits:
 ---
 
 Toyota Land Cruiser 300 VX-R in Gulf specification, made for Kuwait roads and desert.
-
-Keys (can be changed in Options > Controls): K hood, T tailgate, U windows, O sunroof, G wipers, I cabin lights, Y map / YouTube, Alt+D rear differential lock, B centre differential lock, Alt+C crawl control, Alt+H downhill assist, Alt+T terrain (or crawl speed while crawling), Alt+A low range, Alt+N fog lights, Q gearbox mode.
 
 YouTube: open UI Apps, add "LC300 Remote by Cobra Mods", paste a link and press Play. It needs the internet, and some videos cannot be played outside YouTube.
 

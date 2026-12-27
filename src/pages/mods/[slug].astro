@@ -11,6 +11,7 @@ import ModGrid from '../../components/ModGrid.astro';
 import SpecStrip from '../../components/SpecStrip.astro';
 import Video from '../../components/Video.astro';
 import { coverAlt, formatDate, getMods, getRelated, isoDate, shareImage, type Mod } from '../../lib/mods';
+import { getDownloads } from '../../lib/downloads';
 import { getModel } from '../../lib/model';
 import { DEFAULT_GAME, downloadLink } from '../../lib/shared';
 
@@ -28,6 +29,7 @@ const isBeam = d.game === DEFAULT_GAME;
 const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
 
 const download = { ...downloadLink(d.downloadUrl), 'data-download': '' };
+const downloads = await getDownloads(mod);
 const specs = d.specs ?? [];
 const features = d.features ?? [];
 const steps = d.installSteps?.length
@@ -45,6 +47,7 @@ const details = [
   { label: 'Version', value: d.version },
   ...(d.gameVersion ? [{ label: 'Made for', value: `${d.game} ${d.gameVersion}` }] : []),
   ...(d.fileSize ? [{ label: 'File size', value: d.fileSize }] : []),
+  ...(downloads ? [{ label: 'Downloads', value: downloads.toLocaleString('en-US') }] : []),
   { label: 'Released', value: formatDate(d.releaseDate) },
   ...(d.updatedDate ? [{ label: 'Updated', value: formatDate(d.updatedDate) }] : []),
 ];
@@ -58,8 +61,10 @@ const sections = [
   model && { id: 'model', label: '3D model' },
   !model && specs.length > 0 && { id: 'specs', label: 'Specs' },
   hasOverview && { id: 'overview', label: 'Overview' },
+  d.variants?.length && { id: 'versions', label: 'Versions' },
   d.gallery?.length && { id: 'gallery', label: 'Gallery' },
   d.videoUrl && { id: 'video', label: 'Video' },
+  d.controls?.length && { id: 'controls', label: 'Controls' },
   { id: 'install', label: steps.length ? 'Install' : 'Download' },
   d.changelog?.length && { id: 'changelog', label: 'Changelog' },
 ].filter((x) => !!x);
@@ -105,7 +110,7 @@ const sections = [
       {specs.length > 0 && (
         <section id="specs" class:list={['specs rise', { wide: !model }]}>
           <h2 class="title">Specs</h2>
-          <dl>{specs.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
+          <dl style={`--n:${specs.length % 4 === 0 ? 4 : Math.min(3, specs.length)}`}>{specs.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
         </section>
       )}
     </div>
@@ -128,11 +133,35 @@ const sections = [
     </div>
   )}
 
+  {d.variants && d.variants.length > 0 && (
+    <section class="section" id="versions">
+      <h2 class="title rise">Versions</h2>
+      <ul class:list={['variants', { odd: d.variants.length % 3 === 1 }]}>
+        {d.variants.map((v, i) => <li class="rise" style={`--d:${i % 3}`}><h3>{v.name}</h3><ul>{v.points.map((x) => <li>{x}</li>)}</ul></li>)}
+      </ul>
+    </section>
+  )}
+
   {d.gallery && d.gallery.length > 0 && (
     <section class="section" id="gallery"><h2 class="title rise">Gallery</h2><Gallery mod={mod} /></section>
   )}
 
   {d.videoUrl && (<section class="section" id="video"><h2 class="title rise">Video</h2><Video mod={mod} /></section>)}
+
+  {d.controls && d.controls.length > 0 && (
+    <section class="section" id="controls">
+      <h2 class="title rise">Controls</h2>
+      <dl class="controls rise">
+        {d.controls.map((c) => (
+          <div>
+            <dt>{c.key.split('+').map((k, i) => <Fragment>{i > 0 && <span aria-hidden="true">+</span>}<kbd>{k.trim()}</kbd></Fragment>)}</dt>
+            <dd>{c.action}</dd>
+          </div>
+        ))}
+      </dl>
+      {isBeam && <p class="muted">You can change the keys in the game under Options, Controls.</p>}
+    </section>
+  )}
 
   <div class="section split" id="install">
     {steps.length > 0 && (
@@ -296,7 +325,8 @@ const sections = [
   .specs dl div { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .specs dt { font-size: 15px; line-height: 1.4; }
   .specs dd { font-weight: 700; font-size: clamp(18px, 1.55vw, 23px); font-stretch: 118%; line-height: 1.3; }
-  .specs.wide dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 32px; }
+  .specs.wide dl { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 0 var(--gap); }
+  .specs.wide dl div { justify-content: flex-start; padding: 18px 0; }
 
   dt { color: var(--muted); }
   dd { font: 600 16px/1.45 var(--display); font-stretch: 108%; overflow-wrap: anywhere; }
@@ -307,6 +337,20 @@ const sections = [
   .opening :global(> p:not(:first-child)) { color: var(--soft); }
   .rows { border-top: 1px solid var(--line-strong); }
   .rows li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+
+  /* The versions side by side */
+  .variants { display: grid; grid-template-columns: repeat(3, 1fr); border: solid var(--line); border-width: 1px 0 0 1px; }
+  .variants.odd { grid-template-columns: 1fr 1fr; }
+  .variants > li { padding: clamp(20px, 2.2vw, 32px); border: solid var(--line); border-width: 0 1px 1px 0; }
+  .variants ul { margin-top: 12px; padding-left: 18px; color: var(--soft); list-style: disc; }
+  .variants ul li::marker { color: var(--accent); }
+
+  .controls { columns: 3; column-gap: clamp(32px, 4vw, 64px); }
+  .controls div { break-inside: avoid; display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 16px; min-height: 58px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .controls dt { display: flex; align-items: center; gap: 6px; }
+  .controls dd { font: inherit; line-height: 1.4; color: var(--text); }
+  .controls + p { margin-top: 20px; font-size: 15px; }
+  kbd { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 9px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--body); }
 
   .panel { padding: clamp(24px, 2.8vw, 40px); border: 1px solid var(--line); }
   .panel dl div, .credits div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
@@ -335,9 +379,12 @@ const sections = [
     .get .view3d { order: 2; }
     .get .send { order: 1; }
     .split, .duo { grid-template-columns: minmax(0, 1fr); }
+    .variants, .variants.odd { grid-template-columns: 1fr 1fr; }
+    .controls { columns: 2; }
     .duo { gap: 56px; }
     .duo :global(.stage:not(.full)) { flex: none; min-height: 0; aspect-ratio: 16 / 10; }
-    .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .specs dl, .specs.wide dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .specs.wide dl div { padding: 12px 0; }
     .section[id] { scroll-margin-top: 0; }
     section[id]:not(.section) { scroll-margin-top: 24px; }
     .dock {
@@ -350,6 +397,12 @@ const sections = [
     .dock strong { display: block; font: 700 15px/1.3 var(--display); font-stretch: 112%; color: var(--text); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock .btn { flex: none; }
     :global(body:has([data-dock]) footer) { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 599px) {
+    .variants, .variants.odd { grid-template-columns: 1fr; }
+    .variants > li { padding: 18px 20px; }
+    .controls { columns: 1; }
+    .controls div { min-height: 52px; padding: 7px 0; }
   }
   @media (max-width: 767px) {
     .duo :global(.stage:not(.full)) { aspect-ratio: 5 / 6; }

@@ -18,11 +18,9 @@ export async function getMods(): Promise<Mod[]> {
 /** The newest mod marked `featured: true`, or simply the newest mod. */
 export const getFeatured = (mods: Mod[]): Mod | undefined => mods.find((m) => m.data.featured) ?? mods[0];
 
-/** Newest mods without the one already in the hero, unless it is the only mod. */
-export function getLatest(mods: Mod[], featured?: Mod, max = 3): Mod[] {
-  if (mods.length < 2) return mods;
-  return mods.filter((m) => m.id !== featured?.id).slice(0, max);
-}
+/** The newest mods, without those the home page already shows. */
+export const getLatest = (mods: Mod[], shown: (string | undefined)[], max = 3): Mod[] =>
+  mods.filter((m) => !shown.includes(m.id)).slice(0, max);
 
 /** Other mods, closest match first: same category, then same game, then newest. */
 export function getRelated(mods: Mod[], current: Mod, max = 2): Mod[] {
@@ -32,6 +30,24 @@ export function getRelated(mods: Mod[], current: Mod, max = 2): Mod[] {
     .filter((m) => m.id !== current.id)
     .sort((a, b) => score(b) - score(a))
     .slice(0, max);
+}
+
+export interface News { mod: Mod; kind: 'release' | 'update'; date: Date; version: string; changes: string[] }
+
+/** Every release and dated update, newest first. It comes from the mods themselves, so there is nothing extra to write. */
+export function getNews(mods: Mod[]): News[] {
+  return mods
+    .flatMap((mod): News[] => {
+      const { releaseDate, updatedDate, version, changelog = [] } = mod.data;
+      const updates: News[] = changelog
+        .filter((c) => c.date && c.date > releaseDate)
+        .map((c) => ({ mod, kind: 'update', date: c.date!, version: c.version, changes: c.changes }));
+      if (updatedDate && updatedDate > releaseDate && !updates.some((u) => u.version === version)) {
+        updates.push({ mod, kind: 'update', date: updatedDate, version, changes: changelog.find((c) => c.version === version)?.changes ?? [] });
+      }
+      return [...updates, { mod, kind: 'release', date: releaseDate, version: updates.length ? '' : version, changes: [] }];
+    })
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 /** The preview for Discord and other sites. The code at the end changes with the cover, so they fetch it again. */

@@ -11,6 +11,7 @@ const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter
     <nav aria-label="Footer">
       <a class="draw" href="/">Home</a>
       <a class="draw" href="/mods/">Mods</a>
+      <a class="draw" href="/whats-new/">What’s New</a>
       <a class="draw" href="/install-guide/">Install Guide</a>
       <a class="draw" href="/about/">About</a>
       {external.map((k) => <a class="draw" href={links[k]} target="_blank" rel="noopener">{linkLabels[k]}<span class="sr"> (opens in a new tab)</span></a>)}

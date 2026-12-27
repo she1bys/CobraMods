@@ -16,6 +16,9 @@ You only need this file to run the site, add mods and put it online.
 - [Change links and text](#change-links-and-text)
 - [All mod fields](#all-mod-fields)
 - [When something goes wrong](#when-something-goes-wrong)
+- [Pictures for social media](#pictures-for-social-media)
+- [What's new and Coming next](#whats-new-and-coming-next)
+- [Download numbers](#download-numbers)
 
 ## Use the admin panel
 
@@ -302,6 +305,8 @@ Search and filters appear on the Mods page once you have five mods. New games an
 | `model` | A `.glb` file that visitors can turn around in 3D. See [Add a 3D model](#add-a-3d-model) |
 | `modelPoints` | Dots on the 3D car, each with a `label`, `text` and `spot` |
 | `modelInside` | Adds an Inside button to the 3D viewer, such as `"0.36 1.02 -0.3"` |
+| `variants` | Versions of the car, side by side, each with a `name` and a list of `points` |
+| `controls` | Keys, each with a `key` such as `"Alt+D"` and an `action` |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |
 | `installSteps` | Replaces the standard install steps, which are only for BeamNG.drive. Add them for other games |
@@ -356,6 +361,20 @@ mods → my-car data does not match collection schema.
 - **"Could not find requested image":** the file name in `index.md` doesn't match a file in the folder.
 - **The Actions page says Pages is not enabled:** do steps 1 and 2 of [Put the site online](#put-the-site-online), then run the workflow again.
 - **A mod is missing from the live site:** look for `draft: true` in its `index.md`.
+
+## Pictures for social media
+
+Every published mod gets three pictures and a caption, made from its cover: [cobramods.com/share-kit](https://cobramods.com/share-kit/). There is one for Discord and YouTube, one for Instagram posts, and one for TikTok, Reels and stories. No menu links to that page, but anybody with the address can open it.
+
+## What's new and Coming next
+
+**What's new** fills itself with every new mod. To list an update, give the mod its new version number, then add that version with a **date** under **Changelog**.
+
+**Coming next** shows mods you are working on, on the home page and under What's new. Fill it in the admin panel under **Site**, **Coming next**. While the list is empty, visitors don't see the section.
+
+## Download numbers
+
+A mod's page can show how often it was downloaded. This only works for files on GitHub Releases, because ModsFire doesn't share its numbers. Name the tags of one mod alike, such as `lc300-v7` and `lc300-v8`, and all its versions are added up. The number appears from 10 downloads on and is refreshed once a day.
 
 ## The weekly check
 

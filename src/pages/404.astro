@@ -3,6 +3,10 @@ import studio from '../assets/studio.webp';
 import studioTall from '../assets/studio-tall.webp';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import ModGrid from '../components/ModGrid.astro';
+import { getMods } from '../lib/mods';
+
+const mods = (await getMods()).slice(0, 2);
 ---
 
 <Base title="Page not found | Cobra Mods" description="This page doesn’t exist." noindex overlay>
@@ -12,4 +16,15 @@ import Hero from '../components/Hero.astro';
       <a class="btn" href="/">Go home</a>
     </Fragment>
   </Hero>
+  {mods.length > 0 && (
+    <section class="section last">
+      <h2 class="rise">Maybe you were looking for this</h2>
+      <ModGrid mods={mods} />
+    </section>
+  )}
 </Base>
+
+<style>
+  h2 { margin-bottom: 36px; }
+  .last { padding-bottom: var(--section); }
+</style>

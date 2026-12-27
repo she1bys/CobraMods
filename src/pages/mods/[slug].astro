@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import CopyButton from '../../components/CopyButton.astro';
 import DiscordBand from '../../components/DiscordBand.astro';
 import Gallery from '../../components/Gallery.astro';
 import Hero from '../../components/Hero.astro';
@@ -146,6 +147,7 @@ const sections = [
       <h2 class="title">Download</h2>
       <dl>{details.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
       <a class="btn primary" {...download}>{d.fileSize ? `Download, ${d.fileSize}` : 'Download'}</a>
+      <CopyButton class="share" text={new URL(Astro.url.pathname, Astro.site).href} label="Copy link to share" />
       {d.extraLinks && d.extraLinks.length > 0 && <ul class="links">{d.extraLinks.map((l) => <li><a class="inline-link" href={l.url}>{l.label}</a></li>)}</ul>}
     </section>
   </div>
@@ -290,6 +292,7 @@ const sections = [
   .panel dl div, .credits div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
   .panel dt { color: #a8ada6; }
   .panel .btn { width: 100%; margin-top: 20px; }
+  .panel :global(.share) { width: 100%; min-height: 48px; margin-top: 10px; }
   .credits { border-bottom: 1px solid var(--line); }
   .links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
   .links a { display: inline-block; padding: 9px 0; }

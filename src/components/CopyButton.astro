@@ -1,0 +1,32 @@
+---
+interface Props { text: string; label?: string; class?: string }
+const { text, label = 'Copy', class: className } = Astro.props;
+---
+
+<button class:list={['copy', className]} type="button" data-copy={text} hidden><span aria-live="polite">{label}</span></button>
+
+<script>
+  if (navigator.clipboard) {
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+      const words = b.querySelector('span')!;
+      const label = words.textContent;
+      let timer = 0;
+      b.hidden = false;
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          words.textContent = 'Copied';
+        } catch {
+          words.textContent = 'Could not copy';
+        }
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (words.textContent = label), 2200);
+      });
+    }
+  }
+</script>
+
+<style>
+  .copy { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: transparent; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.3s; }
+  .copy:hover { border-color: var(--text); }
+</style>

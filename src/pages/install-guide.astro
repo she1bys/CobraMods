@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import CopyButton from '../components/CopyButton.astro';
 import DiscordBand from '../components/DiscordBand.astro';
 import PageHead from '../components/PageHead.astro';
 
@@ -61,8 +62,8 @@ const sources = [
       <h2>Where the folder is</h2>
       <p>If you haven’t moved your user folder, mods go here:</p>
       <dl>
-        <div><dt>Windows</dt><dd><code>%LocalAppData%<wbr />\BeamNG<wbr />\BeamNG.drive<wbr />\current\mods</code></dd></div>
-        <div><dt>Linux</dt><dd><code>~/.local/share<wbr />/BeamNG<wbr />/BeamNG.drive<wbr />/current/mods</code></dd></div>
+        <div><dt>Windows</dt><dd><code>%LocalAppData%<wbr />\BeamNG<wbr />\BeamNG.drive<wbr />\current\mods</code><CopyButton text={'%LocalAppData%\\BeamNG\\BeamNG.drive\\current\\mods'} /></dd></div>
+        <div><dt>Linux</dt><dd><code>~/.local/share<wbr />/BeamNG<wbr />/BeamNG.drive<wbr />/current/mods</code><CopyButton text="~/.local/share/BeamNG/BeamNG.drive/current/mods" /></dd></div>
       </dl>
       <p>On Windows you can paste that path into the File Explorer address bar.</p>
       <h2>Stay safe</h2>
@@ -96,6 +97,8 @@ const sources = [
   aside h2:not(:first-child) { margin-top: 56px; }
   aside dl { margin-top: 20px; border-top: 1px solid var(--line-strong); }
   aside dl div { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+  aside dd { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; }
+  aside dd :global(.copy) { flex: none; }
   aside dt { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
   .fixes { margin-top: 36px; }
   .fixes > div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px var(--gap); padding: 32px 0; border-top: 1px solid var(--line-strong); }

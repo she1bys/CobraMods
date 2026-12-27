@@ -14,7 +14,8 @@ const { title, text } = Astro.props;
   h1 span { display: block; }
   p { margin-top: 20px; }
   @media (prefers-reduced-motion: no-preference) {
-    h1 { overflow: clip; overflow-clip-margin: 0.12em; }
+    /* The padding keeps letters such as g and y whole */
+    h1 { overflow: clip; padding-bottom: 0.22em; margin-bottom: -0.22em; }
     h1 span { animation: up 1s var(--ease) both; }
     p { animation: up 1s 0.12s var(--ease) both; }
   }

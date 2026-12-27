@@ -9,12 +9,15 @@ import DiscordBand from '../components/DiscordBand.astro';
 import DiscordLink from '../components/DiscordLink.astro';
 import Hero from '../components/Hero.astro';
 import Latest from '../components/Latest.astro';
+import Showcase from '../components/Showcase.astro';
 import SpecStrip from '../components/SpecStrip.astro';
 import { coverAlt, formatDate, getFeatured, getLatest, getMods, modUrl } from '../lib/mods';
+import { getModel } from '../lib/model';
 
 const mods = await getMods();
 const featured = getFeatured(mods);
 const latest = getLatest(mods, featured);
+const model = mods.length === 1 ? getModel(mods[0]) : undefined;
 ---
 
 <Base title="Cobra Mods | Car and map mods for BeamNG.drive" overlay>
@@ -53,7 +56,7 @@ const latest = getLatest(mods, featured);
         <h2 class="rise">{mods.length > 1 ? 'Latest releases' : 'Latest release'}</h2>
         <a class="text-link" href="/mods/">All mods</a>
       </div>
-      <Latest mods={latest} />
+      {model ? <Showcase mod={mods[0]} url={model.url} size={model.size} /> : <Latest mods={latest} />}
     </section>
   )}
 

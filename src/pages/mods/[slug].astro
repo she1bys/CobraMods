@@ -328,9 +328,7 @@ const sections = [
     :global(body:has([data-dock]) footer) { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
   }
   @media (max-width: 767px) {
-    /* The preview shows the whole car; the viewer itself gets more height */
-    :is(.duo, #model) :global(.stage:not(.full)) { aspect-ratio: 16 / 10; }
-    :is(.duo, #model) :global(.stage.ready:not(.full)) { aspect-ratio: 5 / 6; }
+    .duo :global(.stage:not(.full)) { aspect-ratio: 5 / 6; }
     .specs dl div { justify-content: flex-start; }
   }
   @media (max-width: 479px) { .log > li { grid-template-columns: 1fr; } .log ul { grid-column: 1; grid-row: auto; margin-top: 8px; } }

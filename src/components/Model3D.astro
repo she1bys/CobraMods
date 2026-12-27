@@ -6,7 +6,8 @@ interface Props { mod: Mod; url: string; size: string }
 const { mod, url, size } = Astro.props;
 ---
 
-{/* The viewer and the model are only downloaded after the visitor asks for them. */}
+{/* The 3D car loads by itself when the visitor scrolls near it, so the page still opens quickly.
+    With data saving on, or a very slow connection, it waits for the button instead. */}
 <div class="stage" data-stage data-src={url} data-alt={`3D model of ${mod.data.title}`}>
   <div class="poster">
     <Cover mod={mod} sizes="(max-width: 767px) 100vw, 92vw" decorative />
@@ -57,6 +58,7 @@ const { mod, url, size } = Astro.props;
       viewer?.remove();
       viewer = undefined;
       load.disabled = false;
+      stage.classList.remove('auto');
       load.textContent = 'Try again';
       status.textContent = 'The 3D model could not be shown. Check your connection, or try another browser.';
     };
@@ -124,7 +126,8 @@ const { mod, url, size } = Astro.props;
           tools.hidden = false;
           hint.hidden = false;
           poster.inert = true;
-          if (document.activeElement === load || document.activeElement === document.body) el.focus({ preventScroll: true });
+          // Only move the keyboard focus for people who pressed the button.
+          if (document.activeElement === load) el.focus({ preventScroll: true });
         }, { once: true });
         // The viewer remembers failed downloads, so a new try needs a new address.
         el.src = stage.dataset.src! + (tries++ ? `&try=${tries}` : '');
@@ -219,8 +222,29 @@ const { mod, url, size } = Astro.props;
     }
     // The button at the top of the page scrolls here and starts loading.
     opener?.addEventListener('click', start);
-    // A link from another page, such as the home page, can ask for 3D directly.
-    if (location.hash === '#model') start();
+
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const careful = connection?.saveData || /2g/.test(connection?.effectiveType ?? '');
+    if (location.hash === '#model') {
+      start(); // a link from another page asked for 3D directly
+    } else if (!careful) {
+      stage.classList.add('auto');
+      let near: IntersectionObserver;
+      const watch = (margin: string) => {
+        near?.disconnect();
+        near = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          near.disconnect();
+          removeEventListener('scroll', ahead);
+          start();
+        }, { rootMargin: margin });
+        near.observe(stage);
+      };
+      // Once somebody starts scrolling, begin a little before the car comes into view.
+      const ahead = () => watch('500px 0px');
+      watch('0px');
+      addEventListener('scroll', ahead, { once: true, passive: true });
+    }
   }
 </script>
 
@@ -232,6 +256,10 @@ const { mod, url, size } = Astro.props;
   .poster :global(picture), .poster :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
   .poster :global(picture) { opacity: 1; }
   .ready .poster { opacity: 0; visibility: hidden; }
+  /* Loading by itself: the picture stays clear, with a quiet progress note below the car */
+  .auto .poster :global(img) { opacity: 0.8; }
+  .auto [data-load] { display: none; }
+  .auto .ask { align-content: end; padding-bottom: 22px; }
   .ask { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; }
   .ask p { max-width: 36ch; }
   .ask .btn:disabled { opacity: 0.7; cursor: progress; }
@@ -259,6 +287,9 @@ const { mod, url, size } = Astro.props;
   :global(.no-scroll) { overflow: hidden; }
   @media (max-width: 767px) {
     .stage:not(.full) { aspect-ratio: 5 / 6; margin: 0 calc(var(--gutter) * -1); }
+    /* The preview shows the whole car, in the place where the 3D one appears */
+    .poster { background: #0d0f0d; }
+    .poster :global(picture) { position: absolute; inset: 0 0 124px; height: auto; margin: auto 0; aspect-ratio: 16 / 9; }
     /* Room for the buttons, so they never cover the car */
     .stage :global(model-viewer) { height: calc(100% - 124px); }
     .stage.many :global(model-viewer) { height: calc(100% - 176px); }

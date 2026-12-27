@@ -7,7 +7,7 @@ game: "BeamNG.drive"
 category: "Car"
 version: "7"
 releaseDate: "2026-12-27"
-downloadUrl: "https://github.com/she1bys/CobraMods/releases/download/lc300-v7/lc300_vxr_by_cobra_mods_v7.zip"
+downloadUrl: "https://modsfire.com/nCQ6gJpJPwydyWS"
 fileSize: "28 MB"
 coverImage: "lc300_01_front_cobra_mods.webp"
 gallery:

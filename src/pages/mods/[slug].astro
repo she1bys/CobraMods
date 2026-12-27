@@ -5,10 +5,12 @@ import Base from '../../layouts/Base.astro';
 import DiscordBand from '../../components/DiscordBand.astro';
 import Gallery from '../../components/Gallery.astro';
 import Hero from '../../components/Hero.astro';
+import Model3D from '../../components/Model3D.astro';
 import ModGrid from '../../components/ModGrid.astro';
 import SpecStrip from '../../components/SpecStrip.astro';
 import Video from '../../components/Video.astro';
 import { coverAlt, formatDate, getMods, getRelated, isoDate, type Mod } from '../../lib/mods';
+import { getModel } from '../../lib/model';
 import { DEFAULT_GAME } from '../../lib/shared';
 
 export async function getStaticPaths() {
@@ -21,6 +23,7 @@ const d = mod.data;
 const { Content } = await render(mod);
 const hasText = Boolean(mod.body?.trim());
 const og = await getImage({ src: d.coverImage, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 82 });
+const model = getModel(mod);
 const isBeam = d.game === DEFAULT_GAME;
 const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
 
@@ -45,6 +48,7 @@ const sheet = [
     <div slot="actions" class="get" data-get>
       <p>{file}</p>
       <a class="btn primary" href={d.downloadUrl}>Download</a>
+      {model && <a class="btn view3d" href="#model" data-open-3d>View in 3D</a>}
       {/* The game runs on a PC, so phones also offer to pass the page on. */}
       <button class="btn send" type="button" data-send hidden>Send to my PC</button>
     </div>
@@ -74,6 +78,10 @@ const sheet = [
       {d.extraLinks && d.extraLinks.length > 0 && <ul class="links">{d.extraLinks.map((l) => <li><a class="inline-link" href={l.url}>{l.label}</a></li>)}</ul>}
     </section>
   </div>
+
+  {model && (
+    <section class="section" id="model"><h2 class="title rise">3D model</h2><Model3D mod={mod} url={model.url} size={model.size} /></section>
+  )}
 
   {d.gallery && d.gallery.length > 0 && (
     <section class="section"><h2 class="title rise">Gallery</h2><Gallery mod={mod} /></section>
@@ -168,6 +176,7 @@ const sheet = [
   .get { display: flex; align-items: center; gap: 24px; }
   .get p { color: var(--soft); }
   .get .btn { min-width: 180px; }
+  .get .view3d { min-width: 0; order: 1; }
 
   .intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px clamp(40px, 7vw, 120px); align-items: start; }
   .intro > :only-child { grid-column: 1 / -1; }
@@ -198,8 +207,9 @@ const sheet = [
   .dock { display: none; }
   @media (max-width: 899px) {
     .get { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
-    .get p { order: 2; text-align: center; font-size: 16px; }
-    .get .primary { order: 3; }
+    .get p { order: 3; text-align: center; font-size: 16px; }
+    .get .primary { order: 4; }
+    .get .view3d { order: 2; }
     .get .send { order: 1; }
     .intro, .split { grid-template-columns: minmax(0, 1fr); }
     .features:not(:first-child) { margin-top: 48px; }

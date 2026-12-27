@@ -8,6 +8,7 @@ You only need this file to run the site, add mods and put it online.
 - [Run it on your computer](#run-it-on-your-computer)
 - [Add a mod](#add-a-mod)
 - [Edit, hide or remove a mod](#edit-hide-or-remove-a-mod)
+- [Add a 3D model](#add-a-3d-model)
 - [Upload a mod file to GitHub Releases](#upload-a-mod-file-to-github-releases)
 - [Put the site online](#put-the-site-online)
 - [Connect cobramods.com](#connect-cobramodscom)
@@ -139,6 +140,42 @@ git push
 - **Remove:** delete its folder.
 - **Show it at the top of the home page:** set `featured: true`. If several mods have this, the newest one wins. If none do, the newest mod is used.
 
+## Add a 3D model
+
+A mod can have a 3D viewer on its page. The site needs a `.glb` file. BeamNG's own files (`.dae`, `.jbeam`, `.dds`) don't work in a browser, so you export one from Blender.
+
+**Before you start:** visitors can save the 3D file from the page. Only add a model you made yourself, or one whose license lets you share the model file itself. Permission to use a model in a game mod is not always enough.
+
+### 1. Export from Blender
+
+1. Open the car. If you only have the `.dae` file, use Blender 4.5 LTS. Blender 5 can no longer open `.dae` files without an add-on.
+2. Delete what nobody sees: collision and damage parts, spare versions, and simple distance models.
+3. Check the materials. Each needs a **Principled BSDF** with its textures connected as PNG or JPG. Paint that the game colors by itself needs a normal color here.
+4. Select everything, press `Ctrl+A` and choose **All Transforms**.
+5. Choose **File**, **Export**, **glTF 2.0**. Set the format to **glTF Binary (.glb)** and turn on **Apply Modifiers**.
+
+### 2. Make it smaller
+
+Game cars are often far too big for a website. Run this in the folder with your file. It needs [Node.js](https://nodejs.org):
+
+```bash
+npx @gltf-transform/cli optimize car.glb car-web.glb --compress draco --texture-compress webp --texture-size 2048
+```
+
+Aim for less than 15 MB. If it is still too big, use `--texture-size 1024`. The admin panel accepts up to 25 MB.
+
+### 3. Add it to the mod
+
+In the admin panel, open the mod, choose the file under **3D model** and save. By hand, put the file in the mod's folder and add `model: ./car-web.glb` to its `index.md`.
+
+**Liveries:** if the file contains material variants (Blender's glTF add-on has a **Material Variants** option in its settings), each one becomes a button in the viewer.
+
+**If it looks wrong**
+
+- *Parts are missing or inside out:* in Blender, select the part in Edit Mode, press `A`, then `Shift+N`.
+- *Everything is white or grey:* the textures weren't connected when you exported.
+- *The car lies on its side:* rotate it upright and repeat step 1.4.
+
 ## Upload a mod file to GitHub Releases
 
 Don't put ZIP files in this repository. Attach them to a release:
@@ -241,6 +278,7 @@ New games and categories appear in the filters by themselves. If two mods only d
 | `coverImageMobile` | Separate cover for phones |
 | `focusPoint` | Which part of the cover to keep in view, such as `"70% 50%"` |
 | `gallery` | List of images |
+| `model` | A `.glb` file that visitors can turn around in 3D. See [Add a 3D model](#add-a-3d-model) |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |
 | `installSteps` | Replaces the standard install steps, which are only for BeamNG.drive. Add them for other games |
@@ -297,6 +335,8 @@ mods → my-car data does not match collection schema.
 - **A mod is missing from the live site:** look for `draft: true` in its `index.md`.
 
 ## Licenses
+
+The 3D viewer is Google's `model-viewer`, under the Apache License 2.0.
 
 The fonts are free under the SIL Open Font License: Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil. Headings use a trimmed copy of Hubot Sans to save data, with a plain "I" and "0" from Mona Sans. Both licenses are in `src/assets/fonts/`.
 

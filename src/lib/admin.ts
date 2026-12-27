@@ -23,6 +23,7 @@ const modFields: Field[] = [
   { name: 'coverImage', label: 'Cover image', widget: 'image', hint: 'A wide picture, 1920 x 1080 or larger. Big files are made smaller for you.' },
   { name: 'coverImageMobile', label: 'Cover image for phones', widget: 'image', required: false, hint: 'Optional upright picture, about 1080 x 1350.' },
   { name: 'focusPoint', label: 'Focus point', widget: 'string', required: false, pattern: ['^\\d{1,3}% \\d{1,3}%$', 'Write two percentages, such as 70% 50%'], hint: 'If the cover is cut off, choose what stays in view: across, then down. For example 70% 50% keeps the right side.' },
+  { name: 'model', label: '3D model', widget: 'file', required: false, media_libraries: { all: { max_file_size: 25 * 1024 * 1024 } }, hint: 'A .glb file, best below 15 MB. Visitors can turn the car around on its page. They can also save the file, so only use a model you may share. See the README for how to export it.' },
   { name: 'body', label: 'Description', widget: 'markdown', required: false },
   { name: 'gallery', label: 'Gallery', label_singular: 'Picture', widget: 'list', required: false, collapsed: true, summary: '{{fields.alt}}', fields: [
     { name: 'image', label: 'Picture', widget: 'image' },

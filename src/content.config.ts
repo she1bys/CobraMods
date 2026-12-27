@@ -99,7 +99,13 @@ const mods = defineCollection({
             ),
           ),
 
-          // Optional: details
+          model: optional(
+          text('model').regex(/\.glb$/i, {
+            error: '"model" must be a .glb file. In Blender, export as glTF 2.0 with the format "glTF Binary (.glb)".',
+          }),
+        ),
+
+        // Optional: details
           updatedDate: optional(date('updatedDate')),
           gameVersion: optional(text('gameVersion')),
           fileSize: optional(text('fileSize')),

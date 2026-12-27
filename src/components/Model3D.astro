@@ -1,0 +1,225 @@
+---
+import Cover from './Cover.astro';
+import type { Mod } from '../lib/mods';
+
+interface Props { mod: Mod; url: string; size: string }
+const { mod, url, size } = Astro.props;
+---
+
+{/* The viewer and the model are only downloaded after the visitor asks for them. */}
+<div class="stage" data-stage data-src={url} data-alt={`3D model of ${mod.data.title}`}>
+  <div class="poster">
+    <Cover mod={mod} sizes="(max-width: 767px) 100vw, 92vw" decorative />
+    <div class="ask">
+      <button class="btn light" type="button" data-load>View in 3D</button>
+      <p role="status" data-status>Loads {size}</p>
+    </div>
+  </div>
+  <div class="tools" hidden>
+    <div class="variants" role="group" aria-label="Paint and liveries" hidden></div>
+    <div class="bar">
+      <p class="hint">Drag to turn<span class="touch">, pinch to zoom</span></p>
+      <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
+      <button type="button" data-reset aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.200-5.100M5 4v4h4" /></svg></button>
+      <button type="button" data-full aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="leave" d="m5 5 14 14M19 5 5 19" /></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import type { ModelViewerElement } from '@google/model-viewer';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) {
+    const find = <T extends Element = HTMLElement>(s: string) => stage.querySelector<T>(s)!;
+    const poster = find('.poster');
+    const status = find('[data-status]');
+    const load = find<HTMLButtonElement>('[data-load]');
+    const tools = find('.tools');
+    const full = find<HTMLButtonElement>('[data-full]');
+    const START = '-38deg 77deg 82%';
+    let viewer: ModelViewerElement | undefined;
+    let tries = 0;
+
+    const fail = () => {
+      viewer?.remove();
+      viewer = undefined;
+      load.disabled = false;
+      load.textContent = 'Try again';
+      status.textContent = 'The 3D model could not be shown. Check your connection, or try another browser.';
+    };
+
+    const start = async () => {
+      if (viewer || load.disabled) return;
+      load.disabled = true;
+      status.textContent = 'Loading';
+      try {
+        // Read by the viewer as it starts. Without this it fetches decoders from Google's servers.
+        Object.assign(window, {
+          ModelViewerElement: {
+            dracoDecoderLocation: '/vendor/3d/',
+            ktx2TranscoderLocation: '/vendor/3d/',
+            meshoptDecoderLocation: 'data:text/javascript,', // already part of the viewer
+          },
+        });
+        await import('@google/model-viewer');
+
+        const el = document.createElement('model-viewer') as ModelViewerElement;
+        viewer = el;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mouse = matchMedia('(hover: hover)').matches;
+        const options: Record<string, string | boolean> = {
+          alt: stage.dataset.alt!,
+          'camera-controls': true,
+          'camera-orbit': START,
+          'max-camera-orbit': 'auto 93deg auto',
+          'touch-action': 'pan-y', // scrolling the page still works on phones
+          'interaction-prompt': 'none',
+          'shadow-intensity': '1.1',
+          'shadow-softness': '0.8',
+          'disable-tap': true,
+          'auto-rotate': !calm,
+          'auto-rotate-delay': '1500',
+          'rotation-per-second': '14deg',
+          'disable-zoom': mouse, // the mouse wheel keeps scrolling the page, except in full screen
+        };
+        for (const [k, v] of Object.entries(options)) if (v !== false) el.setAttribute(k, v === true ? '' : v);
+        // An empty slot replaces the built-in progress bar.
+        const bar = document.createElement('div');
+        bar.slot = 'progress-bar';
+        el.append(bar);
+
+        el.addEventListener('progress', (e) => {
+          const p = Math.round((e as unknown as CustomEvent<{ totalProgress: number }>).detail.totalProgress * 100);
+          if (p < 100) status.textContent = `Loading ${p}%`;
+        });
+        el.addEventListener('error', fail);
+        el.addEventListener('camera-change', (e) => {
+          // Stop turning by itself once somebody takes over.
+          if ((e as CustomEvent<{ source: string }>).detail.source === 'user-interaction') el.removeAttribute('auto-rotate');
+        });
+        el.addEventListener('load', () => {
+          showVariants(el);
+          stage.classList.add('ready');
+          tools.hidden = false;
+          poster.inert = true;
+          if (document.activeElement === load || document.activeElement === document.body) el.focus({ preventScroll: true });
+        }, { once: true });
+        // The viewer remembers failed downloads, so a new try needs a new address.
+        el.src = stage.dataset.src! + (tries++ ? `&try=${tries}` : '');
+        stage.prepend(el);
+      } catch {
+        fail();
+      }
+    };
+
+    /** A model with material variants, such as liveries, gets a button for each. */
+    const showVariants = (el: ModelViewerElement) => {
+      const names = el.availableVariants;
+      if (names.length < 2) return;
+      const box = find('.variants');
+      const buttons = names.map((name) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = name;
+        b.addEventListener('click', () => {
+          el.variantName = name;
+          mark(name);
+        });
+        return b;
+      });
+      const mark = (name: string) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)));
+      box.replaceChildren(...buttons);
+      box.hidden = false;
+      el.variantName = names[0];
+      mark(names[0]);
+    };
+
+    const setFull = (on: boolean) => {
+      stage.classList.toggle('full', on);
+      document.documentElement.classList.toggle('no-scroll', on);
+      full.setAttribute('aria-pressed', String(on));
+      full.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+      if (viewer) {
+        if (on) viewer.removeAttribute('disable-zoom');
+        else if (matchMedia('(hover: hover)').matches) viewer.setAttribute('disable-zoom', '');
+        viewer.setAttribute('touch-action', on ? 'none' : 'pan-y');
+      }
+      // Keep the keyboard inside while it covers the page.
+      for (let el: HTMLElement = stage; el !== document.body; el = el.parentElement!) {
+        for (const other of el.parentElement!.children) {
+          if (other === el || !(other instanceof HTMLElement) || other.matches('script, style, [data-dock]')) continue;
+          other.inert = on;
+        }
+      }
+    };
+
+    load.addEventListener('click', start);
+    full.addEventListener('click', () => setFull(!stage.classList.contains('full')));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && stage.classList.contains('full')) {
+        setFull(false);
+        full.focus();
+      }
+    });
+    for (const b of stage.querySelectorAll<HTMLElement>('[data-zoom]')) {
+      b.addEventListener('click', async () => {
+        if (!viewer) return;
+        // The viewer ignores its own zoom command while the mouse wheel is switched off.
+        const off = viewer.disableZoom;
+        viewer.disableZoom = false;
+        await viewer.updateComplete;
+        viewer.zoom(Number(b.dataset.zoom) * 4);
+        viewer.disableZoom = off;
+        viewer.removeAttribute('auto-rotate');
+      });
+    }
+    find('[data-reset]').addEventListener('click', () => {
+      if (!viewer) return;
+      viewer.cameraOrbit = START;
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+      viewer.resetTurntableRotation();
+    });
+    // The button at the top of the page scrolls here and starts loading.
+    document.querySelector('[data-open-3d]')?.addEventListener('click', start);
+  }
+</script>
+
+<style>
+  .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(70% 60% at 50% 62%, #353a36, #161916 62%, #0d0f0d); }
+  .stage :global(model-viewer) { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
+  .stage :global(model-viewer:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .poster { position: absolute; inset: 0; background: var(--surface); transition: opacity 0.7s ease-out, visibility 0.7s; }
+  .poster :global(picture), .poster :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+  .poster :global(picture) { opacity: 1; }
+  .ready .poster { opacity: 0; visibility: hidden; }
+  .ask { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; }
+  .ask p { max-width: 36ch; }
+  .ask .btn:disabled { opacity: 0.7; cursor: progress; }
+
+  .tools { position: absolute; inset: auto 0 0; padding: 12px; pointer-events: none; display: grid; gap: 8px; }
+  .bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .bar button, .variants button { pointer-events: auto; }
+  .hint { margin: 0 auto 0 8px; font-size: 15px; color: var(--soft); }
+  .hint .touch { display: none; }
+  .bar button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 1px solid transparent; background: rgb(10 11 10 / 0.55); cursor: pointer; transition: border-color 0.3s; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .variants { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 4px 8px; pointer-events: auto; }
+  .variants :global(button) { flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color 0.3s; }
+  .variants :global(button[aria-pressed='true']) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  @media (hover: hover) { .bar button:hover, .variants :global(button:hover) { border-color: var(--text); } }
+  @media (hover: none) { .hint .touch { display: inline; } }
+
+  .full { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; }
+  .leave, .full .enter { display: none; }
+  .full .leave { display: inline; }
+  .full .tools { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  :global(.no-scroll) { overflow: hidden; }
+  @media (max-width: 767px) {
+    .stage:not(.full) { aspect-ratio: 5 / 6; margin: 0 calc(var(--gutter) * -1); }
+    /* Room for the buttons, so they never cover the car */
+    .stage :global(model-viewer) { height: calc(100% - 112px); }
+  }
+</style>

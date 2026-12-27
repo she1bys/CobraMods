@@ -11,6 +11,7 @@ downloadUrl: "https://modsfire.com/MWXoNVkm6bG9KB0"
 fileSize: "77.98 MB"
 gameVersion: "0.41.x"
 coverImage: "gt3rs_01_cover_front.webp"
+model: "porsche-911-gt3-rs.glb"
 gallery:
   - image: "gt3rs_02_rear.webp"
     alt: "Rear three-quarter view with the rear wing and light bar"

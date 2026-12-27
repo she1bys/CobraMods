@@ -21,7 +21,24 @@ const { eager } = Astro.props;
   // Drop the class once the opening has played, so hovering can't start it again.
   const root = document.documentElement;
   document.querySelector('header .brand .word:last-child')?.addEventListener('animationend', () => root.classList.remove('intro'));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.remove('intro');
+  const words = document.querySelector('header .brand .words');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.remove('intro');
+  } else if (words) {
+    // The name shows for 7 seconds, folds away behind the cobra for 20, and so on.
+    const SHOWN = 7000;
+    const FOLDED = 20000;
+    const fold = () => {
+      words.classList.add('folded');
+      setTimeout(unfold, FOLDED);
+    };
+    const unfold = () => {
+      words.classList.remove('folded');
+      setTimeout(fold, SHOWN);
+    };
+    // On the opening, count from the moment the name has slid out.
+    setTimeout(fold, SHOWN + (root.classList.contains('intro') ? 1800 : 0));
+  }
 </script>
 
 <style is:global>
@@ -35,6 +52,10 @@ const { eager } = Astro.props;
   .brand .eye { position: absolute; left: 70.68%; top: 12.21%; width: 11.69%; height: auto; opacity: 0; filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 6px var(--accent)); }
   .brand .hold { transition: opacity 0.35s; }
   .brand .word { display: inline-block; }
+  .brand .words { clip-path: inset(-20% -20px -20% -2px); transition: clip-path 0.8s var(--ease), transform 0.8s var(--ease); }
+  .brand .words.folded { clip-path: inset(-20% 102% -20% -2px); transform: translateX(-10px); }
+  .brand:focus-visible .words.folded { clip-path: inset(-20% -20px -20% -2px); transform: none; }
+  @media (hover: hover) { .brand:hover .words.folded { clip-path: inset(-20% -20px -20% -2px); transform: none; } }
   .brand:active .hold, .brand:focus-visible .hold { opacity: 1; }
   @media (hover: hover) { .brand:hover .hold { opacity: 1; } }
 
@@ -49,7 +70,6 @@ const { eager } = Astro.props;
       animation: sweep 1.05s 0.1s cubic-bezier(0.4, 0.15, 0.5, 1) both;
     }
     .intro header .brand .mark { animation: rear 1s 0.15s var(--ease) both; }
-    .intro header .brand .words { clip-path: inset(-20% -20px -20% -2px); }
     .intro header .brand .word { animation: emerge 0.7s 0.9s var(--ease) both; }
     .intro header .brand .word:last-child { animation-delay: 1.12s; }
   }

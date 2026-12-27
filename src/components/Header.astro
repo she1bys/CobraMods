@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import head from '../assets/brand/logo-head.webp';
 import Brand from './Brand.astro';
-import { links } from '../config';
+import DiscordLink from './DiscordLink.astro';
 
 interface Props { overlay?: boolean }
 const { overlay } = Astro.props;
@@ -18,9 +18,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
 <header class:list={{ overlay }}>
   <Brand eager />
   <nav class="desktop" aria-label="Main">
-    {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+    {nav.map((n) => <a class="draw" href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
   </nav>
-  {links.discord && <a class="btn discord" href={links.discord}>Join Discord</a>}
+  <DiscordLink class="discord">Join Discord</DiscordLink>
   <button class="toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Open menu"><i></i></button>
 </header>
 
@@ -33,7 +33,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
     {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
   </nav>
-  {links.discord && <a class="btn primary" href={links.discord}>Join Discord</a>}
+  <DiscordLink class="primary">Join Discord</DiscordLink>
 </dialog>
 
 <script>
@@ -58,10 +58,8 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .overlay { position: absolute; inset: 0 0 auto; }
   header :global(.brand) { margin-right: auto; }
   .desktop { display: flex; gap: 36px; }
-  .desktop a { padding: 10px 0 6px; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
-  .desktop a:hover { border-color: var(--line-strong); }
-  .desktop a[aria-current] { border-color: var(--accent); }
-  .discord { min-height: 44px; padding: 6px 20px; font-size: 15px; white-space: nowrap; }
+  .desktop a { padding: 10px 0 6px; }
+  header :global(.discord) { min-height: 44px; padding: 6px 20px; font-size: 15px; white-space: nowrap; }
   .toggle, .close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
   .toggle { display: none; margin-right: -9px; }
   .toggle i { width: 26px; height: 9px; border: solid var(--text); border-width: 1.5px 0; }
@@ -77,6 +75,15 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   dialog nav { margin: auto 0 28px; }
   dialog nav a { display: block; padding: 18px 0; border-top: 1px solid var(--line); font: 700 28px/1.1 var(--display); font-stretch: 125%; letter-spacing: -0.015em; }
   dialog nav a[aria-current='page'] { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] nav a, dialog[open] :global(.btn) { animation: item 0.55s var(--ease) both; }
+    dialog[open] nav a:nth-child(1) { animation-delay: 0.06s; }
+    dialog[open] nav a:nth-child(2) { animation-delay: 0.12s; }
+    dialog[open] nav a:nth-child(3) { animation-delay: 0.18s; }
+    dialog[open] nav a:nth-child(4) { animation-delay: 0.24s; }
+    dialog[open] :global(.btn) { animation-delay: 0.32s; }
+  }
+  @keyframes item { from { opacity: 0; transform: translateY(24px); } }
   @keyframes fade { from { opacity: 0; transform: translateY(12px); } }
 
   @media (max-width: 767px) {
@@ -85,7 +92,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     .toggle { display: grid; }
     header :global(.brand) { --mark: 46px; gap: 10px; font-size: 15px; }
     header :global(.brand .word) { display: block; }
-    .discord { padding: 6px 14px; }
+    header :global(.discord) { padding: 6px 14px; }
   }
   @media (max-width: 349px) { header :global(.brand .words) { display: none; } }
 </style>

@@ -16,7 +16,7 @@ const total = items.length;
 
 <div class="gallery" data-gallery>
   {items.map((item, i) => (
-    <a class="frame" href={item.full.src} aria-label={`Open picture ${i + 1} of ${total}: ${item.alt}`}>
+    <a class="frame rise" style={`--d:${i % 3}`} href={item.full.src} aria-label={`Open picture ${i + 1} of ${total}: ${item.alt}`}>
       <Picture src={item.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 800, 1280, 1600, 1920].filter((w) => w <= item.image.width)} sizes="(max-width: 767px) 100vw, 60vw" alt="" loading="lazy" />
     </a>
   ))}

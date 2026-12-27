@@ -4,15 +4,22 @@ const { items } = Astro.props;
 ---
 
 <dl style={`--n:${items.length}`}>
-  {items.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
+  {items.map((i, n) => <div style={`--i:${n}`}><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
 </dl>
 
 <style>
-  dl { display: grid; grid-template-columns: repeat(var(--n), 1fr); border-top: 1px solid #454b45; }
+  dl { display: grid; grid-template-columns: repeat(var(--n), 1fr); position: relative; }
+  dl::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: #454b45; transform-origin: left; }
   div { padding: 16px 16px 26px 20px; border-left: 1px solid var(--line); min-width: 0; }
   div:first-child { padding-left: 0; border: 0; }
   dt { color: var(--muted); font-size: 14px; }
   dd { font: 600 18px/1.4 var(--display); font-stretch: 112%; overflow-wrap: break-word; }
+  @media (prefers-reduced-motion: no-preference) {
+    dl::before { animation: line 1.3s 0.5s var(--ease) both; }
+    dt, dd { animation: cell 0.8s calc(0.7s + var(--i) * 0.09s) var(--ease) both; }
+  }
+  @keyframes line { from { transform: scaleX(0); } }
+  @keyframes cell { from { opacity: 0; transform: translateY(14px); } }
   @media (max-width: 599px) {
     dl { grid-template-columns: 1fr 1fr; }
     div { padding: 12px 8px 14px 18px; }

@@ -4,12 +4,19 @@ const { title, text } = Astro.props;
 ---
 
 <div class="page-head">
-  <h1>{title}</h1>
+  <h1><span>{title}</span></h1>
   {text && <p class="lead">{text}</p>}
 </div>
 
 <style>
   .page-head { padding: clamp(48px, 7vw, 104px) var(--gutter) clamp(36px, 4vw, 56px); }
   h1 { max-width: 16ch; }
+  h1 span { display: block; }
   p { margin-top: 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 { overflow: clip; overflow-clip-margin: 0.12em; }
+    h1 span { animation: up 1s var(--ease) both; }
+    p { animation: up 1s 0.12s var(--ease) both; }
+  }
+  @keyframes up { from { transform: translateY(60%); } }
 </style>

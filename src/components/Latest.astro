@@ -8,7 +8,7 @@ const { mods } = Astro.props; // one, two or three
 
 <ul class:list={['latest', `n${mods.length}`]}>
   {mods.map((mod, i) => (
-    <li class:list={['zoom reveal', { first: i === 0 }]}>
+    <li class:list={['zoom rise', { first: i === 0 }]} style={`--d:${i}`}>
       <div class="frame">
         <Cover mod={mod} decorative sizes={i === 0 ? '(max-width: 767px) 100vw, 62vw' : '(max-width: 767px) 128px, 38vw'} />
       </div>

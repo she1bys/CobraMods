@@ -58,6 +58,7 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
     const clear = document.querySelector<HTMLElement>('[data-clear]')!;
     const fields = ['q', 'game', 'category', 'sort'].map((n) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement);
     const [q, game, category, sort] = fields;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
     const apply = () => {
       const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -69,7 +70,10 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
       );
       // The cards arrive newest first, so only sorting by name needs work.
       if (sort.value === 'name') shown.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, undefined, { numeric: true }));
+      const before = [...grid.children];
       grid.replaceChildren(...shown);
+      const changed = before.length !== shown.length || before.some((c, i) => c !== shown[i]);
+      if (changed && !calm.matches) grid.animate([{ opacity: 0.2, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)' });
       const total = cards.length === 1 ? '1 mod' : `${cards.length} mods`;
       count.textContent = shown.length === cards.length ? total : `${shown.length} of ${total}`;
       none.hidden = shown.length > 0;
@@ -126,7 +130,7 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
   input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
   input:focus-visible, select:focus-visible { outline-offset: -2px; }
   .status { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 20px 0 28px; }
-  .clear { background: none; border-width: 0 0 1px; cursor: pointer; }
+  .clear { background-color: transparent; border: 0; cursor: pointer; }
   .none { padding: 40px 0 24px; }
   .none p { margin-top: 14px; }
   @media (max-width: 1099px) {

@@ -8,7 +8,7 @@ const { title, tagline, game, category, version, releaseDate, draft } = mod.data
 ---
 
 <li
-  class="card zoom reveal"
+  class:list={['card zoom', { rise: !eager }]}
   data-name={title}
   data-game={game}
   data-category={category}

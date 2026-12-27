@@ -9,11 +9,11 @@ const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter
   <div class="top">
     <Brand />
     <nav aria-label="Footer">
-      <a href="/">Home</a>
-      <a href="/mods/">Mods</a>
-      <a href="/install-guide/">Install Guide</a>
-      <a href="/about/">About</a>
-      {external.map((k) => <a href={links[k]}>{linkLabels[k]}</a>)}
+      <a class="draw" href="/">Home</a>
+      <a class="draw" href="/mods/">Mods</a>
+      <a class="draw" href="/install-guide/">Install Guide</a>
+      <a class="draw" href="/about/">About</a>
+      {external.map((k) => <a class="draw" href={links[k]} target="_blank" rel="noopener">{linkLabels[k]}<span class="sr"> (opens in a new tab)</span></a>)}
     </nav>
   </div>
   <div class="bottom">
@@ -29,8 +29,7 @@ const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter
   footer { border-top: 1px solid var(--line); padding: 56px var(--gutter) calc(48px + env(safe-area-inset-bottom)); font-size: 16px; }
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-bottom: 36px; }
   nav { display: flex; flex-wrap: wrap; gap: 4px 32px; }
-  nav a { padding: 8px 0; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
-  nav a:hover { border-color: var(--line-strong); }
+  nav a { padding: 8px 0; justify-self: start; }
   .bottom { display: flex; justify-content: space-between; gap: 16px 48px; padding-top: 28px; border-top: 1px solid var(--line); color: #a8ada6; font-size: 15px; }
   .bottom p:first-child { white-space: nowrap; }
   .bottom p:last-child { max-width: 62ch; }

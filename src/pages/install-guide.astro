@@ -49,15 +49,15 @@ const sources = [
     <section>
       <h2>Install a mod</h2>
       <ol class="steps">
-        <li><h3>Download the ZIP file</h3><p>Keep it as it is. The game reads mods straight from the ZIP, so do not extract it.</p></li>
-        <li><h3>Open your user folder</h3><p>In the BeamNG.drive launcher, choose <strong>Manage User Folder</strong>, then <strong>Open in Explorer</strong>. Mods go here, never in the folder where the game is installed.</p></li>
-        <li><h3>Find the mods folder</h3><p>Open the folder named <code>mods</code> inside the current version’s folder. If it isn’t there, create it.</p></li>
-        <li><h3>Move the ZIP into it</h3><p>Drag the ZIP file into <code>mods</code>.</p></li>
-        <li><h3>Start the game</h3><p>Open the <strong>Mods Manager</strong> and check that the mod is listed and enabled. You can also turn mods on and off there.</p></li>
+        <li class="rise"><h3>Download the ZIP file</h3><p>Keep it as it is. The game reads mods straight from the ZIP, so do not extract it.</p></li>
+        <li class="rise"><h3>Open your user folder</h3><p>In the BeamNG.drive launcher, choose <strong>Manage User Folder</strong>, then <strong>Open in Explorer</strong>. Mods go here, never in the folder where the game is installed.</p></li>
+        <li class="rise"><h3>Find the mods folder</h3><p>Open the folder named <code>mods</code> inside the current version’s folder. If it isn’t there, create it.</p></li>
+        <li class="rise"><h3>Move the ZIP into it</h3><p>Drag the ZIP file into <code>mods</code>.</p></li>
+        <li class="rise"><h3>Start the game</h3><p>Open the <strong>Mods Manager</strong> and check that the mod is listed and enabled. You can also turn mods on and off there.</p></li>
       </ol>
     </section>
 
-    <aside>
+    <aside class="rise" style="--d:2">
       <h2>Where the folder is</h2>
       <p>If you haven’t moved your user folder, mods go here:</p>
       <dl>
@@ -71,9 +71,9 @@ const sources = [
   </div>
 
   <section class="section">
-    <h2>Common fixes</h2>
+    <h2 class="rise">Common fixes</h2>
     <div class="fixes">
-      {fixes.map((f) => <div><h3>{f.title}</h3><ul>{f.steps.map((s) => <li>{s}</li>)}</ul></div>)}
+      {fixes.map((f) => <div class="rise"><h3>{f.title}</h3><ul>{f.steps.map((s) => <li>{s}</li>)}</ul></div>)}
     </div>
     <p class="muted sources">
       Checked on 27 December 2026 against the official BeamNG documentation:{' '}

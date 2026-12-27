@@ -13,14 +13,14 @@ const credited = (await getMods()).filter((m) => m.data.credits?.length);
 <Base title="About | Cobra Mods" description="Who makes Cobra Mods, and credits for the people whose work is included.">
   <PageHead title="About Cobra Mods" />
   <div class="who">
-    <div class="prose"><Content /></div>
+    <div class="prose rise"><Content /></div>
     <Image src={logo} alt="Cobra Mods logo: a coiled cobra in white" widths={[200, 300, 400, 600]} sizes="(max-width: 767px) 180px, 300px" loading="eager" />
   </div>
   <section class="section">
-    <h2>Credits</h2>
+    <h2 class="rise">Credits</h2>
     <dl>
       {credited.map((m) => (
-        <div>
+        <div class="rise">
           <dt><a class="inline-link" href={modUrl(m)}>{m.data.title}</a></dt>
           <dd>
             {m.data.credits!.map((c) => (
@@ -29,8 +29,8 @@ const credited = (await getMods()).filter((m) => m.data.credits?.length);
           </dd>
         </div>
       ))}
-      <div><dt>BeamNG.drive</dt><dd><span><a class="inline-link" href="https://www.beamng.com/">BeamNG GmbH</a>, who make the game these mods are built for</span></dd></div>
-      <div><dt>Typefaces</dt><dd><span>Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil, all under the SIL Open Font License</span></dd></div>
+      <div class="rise"><dt>BeamNG.drive</dt><dd><span><a class="inline-link" href="https://www.beamng.com/">BeamNG GmbH</a>, who make the game these mods are built for</span></dd></div>
+      <div class="rise"><dt>Typefaces</dt><dd><span>Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil, all under the SIL Open Font License</span></dd></div>
     </dl>
   </section>
   <DiscordBand />

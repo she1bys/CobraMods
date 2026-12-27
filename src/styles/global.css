@@ -98,14 +98,11 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(28px, 3vw, 40px); }
 .lead { color: var(--soft); font-size: clamp(18px, 1.5vw, 20px); max-width: 52ch; text-wrap: pretty; }
 .muted { color: var(--muted); }
-.text-link {
-  display: inline-block;
-  padding: 10px 0 3px;
-  border-bottom: 1px solid var(--line-strong);
-  transition: border-color 0.3s;
-  white-space: nowrap;
-}
-.text-link:hover { border-color: var(--text); }
+.text-link { display: inline-block; padding: 10px 0 3px; white-space: nowrap; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--ease); }
+.text-link:hover, .text-link:focus-visible { background-size: 100% 1px, 100% 1px; }
+/* Menu links: the line draws itself in */
+.draw { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); }
+.draw:hover, .draw:focus-visible, .draw[aria-current] { background-size: 100% 1px; }
 
 .btn {
   display: inline-flex;
@@ -121,13 +118,24 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.35s, color 0.35s;
 }
-.btn:hover { border-color: var(--text); }
+/* A second color slides in from the left */
+.btn::before { content: ''; position: absolute; inset: -1px; z-index: -1; background: var(--text); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.btn.primary:hover { background: #38c878; border-color: #38c878; }
+.btn.primary::before { background: #5fd896; }
 .btn.light { background: var(--text); border-color: var(--text); color: var(--bg); }
-.btn.light:hover { background: #fff; border-color: #fff; }
+.btn.light::before { background: var(--accent); }
+@media (hover: hover) {
+  .btn:hover { border-color: var(--text); color: var(--bg); }
+  .btn.primary:hover { border-color: #5fd896; }
+  .btn.light:hover { border-color: var(--accent); }
+  .btn:hover::before { transform: none; transform-origin: left; }
+}
+.btn:active { transform: scale(0.98); }
 
 /* Small facts separated by thin rules */
 .facts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -13px; clip-path: inset(0 0 0 13px); color: var(--muted); font-size: 15px; line-height: 1.4; }
@@ -173,13 +181,18 @@ code { font: 500 0.92em/1.5 ui-monospace, 'SF Mono', Consolas, monospace; backgr
 .skip:focus { top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Gentle scroll reveal, done entirely in CSS where the browser supports it */
+@property --wipe { syntax: '<percentage>'; inherits: false; initial-value: 118%; }
+
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  }
+  /* Scroll reveal. Without JavaScript everything is simply visible. Set --d to 1, 2, 3 to follow on. */
+  .js .rise { opacity: 0; transform: translateY(32px); }
+  .js .rise.in { opacity: 1; transform: none; transition: opacity 0.8s ease-out, transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 0.09s); }
+
+  /* Pages cross-fade into each other in browsers that support it */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
 }
-@keyframes rise { from { transform: translateY(44px); } to { transform: none; } }
+@keyframes glow { 0%, 28%, 100% { opacity: 0; } 9%, 17% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

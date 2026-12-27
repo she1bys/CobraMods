@@ -53,6 +53,7 @@ const ogImage = new URL(image.src, Astro.site).href;
     <meta property="og:image:alt" content={image.alt} />
     {/* Plays the logo's opening animation on the home page, and once per visit elsewhere. */}
     <script is:inline>
+      document.documentElement.classList.add('js');
       try {
         if (location.pathname === '/' || !sessionStorage.getItem('intro')) document.documentElement.classList.add('intro');
         sessionStorage.setItem('intro', '1');
@@ -65,5 +66,34 @@ const ogImage = new URL(image.src, Astro.site).href;
     <Header overlay={overlay} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    <script>
+      // Reveal things as they scroll into view, once.
+      const seen = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('in');
+            seen.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -7% 0px', threshold: 0.1 },
+      );
+      document.querySelectorAll('.rise, [data-reveal]').forEach((el) => seen.observe(el));
+
+      // On these panels, the light follows the mouse.
+      if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        for (const panel of document.querySelectorAll<HTMLElement>('[data-light]')) {
+          panel.addEventListener('pointermove', (e) => {
+            const r = panel.getBoundingClientRect();
+            panel.style.setProperty('--light-x', `${((e.clientX - r.left) / r.width) * 100}%`);
+            panel.style.setProperty('--light-y', `${((e.clientY - r.top) / r.height) * 100}%`);
+          });
+          panel.addEventListener('pointerleave', () => {
+            panel.style.removeProperty('--light-x');
+            panel.style.removeProperty('--light-y');
+          });
+        }
+      }
+    </script>
   </body>
 </html>

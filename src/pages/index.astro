@@ -1,14 +1,15 @@
 ---
 import { Image } from 'astro:assets';
+import eye from '../assets/brand/logo-eye.png?inline';
 import logo from '../assets/brand/logo.webp';
 import studio from '../assets/studio.webp';
 import studioTall from '../assets/studio-tall.webp';
 import Base from '../layouts/Base.astro';
 import DiscordBand from '../components/DiscordBand.astro';
+import DiscordLink from '../components/DiscordLink.astro';
 import Hero from '../components/Hero.astro';
 import Latest from '../components/Latest.astro';
 import SpecStrip from '../components/SpecStrip.astro';
-import { links } from '../config';
 import { coverAlt, formatDate, getFeatured, getLatest, getMods, modUrl } from '../lib/mods';
 
 const mods = await getMods();
@@ -40,7 +41,7 @@ const latest = getLatest(mods, featured);
   ) : (
     <Hero title="Cobra Mods" tagline="Car and map mods, mainly for BeamNG.drive. The first one isn’t published yet." image={studio} mobileImage={studioTall} alt="A car hidden under a cover in a dark studio">
       <Fragment slot="actions">
-        {links.discord && <a class="btn primary" href={links.discord}>Join Discord</a>}
+        <DiscordLink class="primary">Join Discord</DiscordLink>
         <a class="btn" href="/about/">About Cobra Mods</a>
       </Fragment>
     </Hero>
@@ -49,7 +50,7 @@ const latest = getLatest(mods, featured);
   {latest.length > 0 && (
     <section class="section">
       <div class="section-head">
-        <h2>{mods.length > 1 ? 'Latest releases' : 'Latest release'}</h2>
+        <h2 class="rise">{mods.length > 1 ? 'Latest releases' : 'Latest release'}</h2>
         <a class="text-link" href="/mods/">All mods</a>
       </div>
       <Latest mods={latest} />
@@ -57,42 +58,39 @@ const latest = getLatest(mods, featured);
   )}
 
   <section class="statement">
-    <div class="plate carbon" data-plate>
+    <div class="plate carbon" data-light data-reveal>
+      <div class="emblem">
       <Image src={logo} alt="Cobra Mods logo: a coiled cobra in white" widths={[220, 340, 440, 680]} sizes="(max-width: 767px) 190px, 340px" />
+      <img class="eye" src={eye} alt="" width="65" height="41" />
+      </div>
     </div>
     <div class="words">
-      <h2>Cars and maps, built by hand.</h2>
-      <p class="lead">
+      <h2 class="rise">Cars and maps, built by hand.</h2>
+      <p class="lead rise" style="--d:1">
         Cobra Mods is where I publish the game mods I build myself, mainly for BeamNG.drive. Each one has its own
         page with everything you need to download it, install it and get driving.
       </p>
-      <a class="btn" href="/about/">About Cobra Mods</a>
+      <div class="rise" style="--d:2"><a class="btn" href="/about/">About Cobra Mods</a></div>
     </div>
   </section>
 
   <DiscordBand />
 </Base>
 
-<script>
-  // The light on the carbon panel follows the mouse.
-  const plate = document.querySelector<HTMLElement>('[data-plate]');
-  if (plate && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-    plate.addEventListener('pointermove', (e) => {
-      const r = plate.getBoundingClientRect();
-      plate.style.setProperty('--light-x', `${((e.clientX - r.left) / r.width) * 100}%`);
-      plate.style.setProperty('--light-y', `${((e.clientY - r.top) / r.height) * 100}%`);
-    });
-    plate.addEventListener('pointerleave', () => {
-      plate.style.removeProperty('--light-x');
-      plate.style.removeProperty('--light-y');
-    });
-  }
-</script>
-
 <style>
   .statement { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--section); border-top: 1px solid var(--line); }
   .plate { display: grid; place-items: center; padding: 72px var(--gutter); border-right: 1px solid var(--line); }
-  .plate img { width: 340px; }
+  .plate { position: relative; overflow: hidden; }
+  .emblem { position: relative; width: 340px; }
+  .eye { position: absolute; left: 69.13%; top: 5.34%; width: 9.42%; opacity: 0; filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 14px var(--accent)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .eye { animation: glow 7s 1.2s ease-in-out infinite; }
+    /* The logo is revealed from the ground up, then a light passes over the carbon once */
+    :global(.js) .emblem { --wipe: 0%; -webkit-mask: linear-gradient(to top, #000 calc(var(--wipe) - 18%), transparent var(--wipe)); mask: linear-gradient(to top, #000 calc(var(--wipe) - 18%), transparent var(--wipe)); transform: translateY(24px); transition: --wipe 1.7s ease-in-out, transform 1.7s var(--ease); }
+    :global(.js) .in .emblem { --wipe: 118%; transform: none; }
+    :global(.js) .plate::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.09) 50%, transparent 58%); transform: translateX(-100%); pointer-events: none; }
+    :global(.js) .plate.in::after { transform: translateX(100%); transition: transform 1.9s 0.7s ease-in-out; }
+  }
   .words { align-self: center; padding: 72px var(--gutter); }
   h2 { max-width: 14ch; margin-bottom: 24px; }
   .words .btn { margin-top: 32px; }
@@ -100,7 +98,7 @@ const latest = getLatest(mods, featured);
   @media (max-width: 767px) {
     .statement { display: block; }
     .plate { padding: 44px var(--gutter); border-width: 0 0 1px; }
-    .plate img { width: 190px; }
+    .emblem { width: 190px; }
     .words { padding-block: 48px 72px; }
   }
 </style>

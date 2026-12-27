@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import head from '../assets/brand/logo-head.webp';
-import { links, site } from '../config';
+import Brand from './Brand.astro';
+import { links } from '../config';
 
 interface Props { overlay?: boolean }
 const { overlay } = Astro.props;
@@ -15,10 +16,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
 ---
 
 <header class:list={{ overlay }}>
-  <a class="brand" href="/" aria-label={`${site.name}, home`}>
-    <Image src={head} alt="" height={56} densities={[1, 2, 3]} loading="eager" />
-    <span>Cobra <span>Mods</span></span>
-  </a>
+  <Brand eager />
   <nav class="desktop" aria-label="Main">
     {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
   </nav>
@@ -58,9 +56,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     padding: 18px var(--gutter);
   }
   .overlay { position: absolute; inset: 0 0 auto; }
-  .brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
-  .brand img { height: 56px; width: auto; }
-  .brand > span { font: 700 18px/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; }
+  header :global(.brand) { margin-right: auto; }
   .desktop { display: flex; gap: 36px; }
   .desktop a { padding: 10px 0 6px; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
   .desktop a:hover { border-color: var(--line-strong); }
@@ -87,11 +83,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     header { gap: 12px; padding: 12px var(--gutter); }
     .desktop { display: none; }
     .toggle { display: grid; }
-    .brand { gap: 10px; }
-    .brand img { height: 46px; }
-    .brand > span { font-size: 15px; }
-    .brand > span > span { display: block; }
+    header :global(.brand) { --mark: 46px; gap: 10px; font-size: 15px; }
+    header :global(.brand .word) { display: block; }
     .discord { padding: 6px 14px; }
   }
-  @media (max-width: 349px) { .brand > span { display: none; } }
+  @media (max-width: 349px) { header :global(.brand .words) { display: none; } }
 </style>

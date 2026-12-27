@@ -1,17 +1,13 @@
 ---
-import { Image } from 'astro:assets';
-import head from '../assets/brand/logo-head.webp';
+import Brand from './Brand.astro';
 import { linkLabels, links, site } from '../config';
 
 const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter((k) => links[k]);
 ---
 
-<footer>
+<footer class="carbon quiet">
   <div class="top">
-    <a class="brand" href="/" aria-label={`${site.name}, home`}>
-      <Image src={head} alt="" height={56} densities={[1, 2, 3]} loading="lazy" />
-      <span>Cobra Mods</span>
-    </a>
+    <Brand />
     <nav aria-label="Footer">
       <a href="/">Home</a>
       <a href="/mods/">Mods</a>
@@ -30,14 +26,12 @@ const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter
 </footer>
 
 <style>
-  footer { padding: 56px var(--gutter) calc(48px + env(safe-area-inset-bottom)); font-size: 16px; }
+  footer { border-top: 1px solid var(--line); padding: 56px var(--gutter) calc(48px + env(safe-area-inset-bottom)); font-size: 16px; }
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-bottom: 36px; }
-  .brand { display: flex; align-items: center; gap: 14px; font: 700 18px/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; }
-  .brand img { height: 56px; width: auto; }
   nav { display: flex; flex-wrap: wrap; gap: 4px 32px; }
   nav a { padding: 8px 0; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
   nav a:hover { border-color: var(--line-strong); }
-  .bottom { display: flex; justify-content: space-between; gap: 16px 48px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  .bottom { display: flex; justify-content: space-between; gap: 16px 48px; padding-top: 28px; border-top: 1px solid var(--line); color: #a8ada6; font-size: 15px; }
   .bottom p:first-child { white-space: nowrap; }
   .bottom p:last-child { max-width: 62ch; }
   @media (max-width: 767px) {

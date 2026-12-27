@@ -155,6 +155,20 @@ code { font: 500 0.92em/1.5 ui-monospace, 'SF Mono', Consolas, monospace; backgr
   .zoom:hover .frame img, a.frame:hover img { transform: scale(1.035); }
 }
 
+/* Carbon fiber: a 2x2 twill weave under a soft light. Trim only: behind the logo,
+   in the footer and on the phone download bar, never behind pictures or long text. */
+@property --light-x { syntax: '<percentage>'; inherits: false; initial-value: 26%; }
+@property --light-y { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.carbon {
+  background:
+    radial-gradient(70% 70% at var(--light-x) var(--light-y), rgb(255 255 255 / 0.085), transparent 70%),
+    linear-gradient(transparent 50%, rgb(5 6 5 / 0.5)),
+    url('../assets/textures/carbon.png') 0 0 / 20px 20px,
+    #080908;
+  transition: --light-x 0.5s ease-out, --light-y 0.5s ease-out;
+}
+.carbon.quiet { background: linear-gradient(rgb(8 9 8 / 0.15), rgb(8 9 8 / 0.6)), url('../assets/textures/carbon.png') 0 0 / 20px 20px, #080908; }
+
 .skip { position: absolute; left: var(--gutter); top: -100px; z-index: 20; }
 .skip:focus { top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

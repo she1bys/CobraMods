@@ -56,9 +56,11 @@ const latest = getLatest(mods, featured);
     </section>
   )}
 
-  <section class="section statement">
-    <Image src={logo} alt="Cobra Mods logo: a coiled cobra in white" widths={[220, 340, 440, 680]} sizes="(max-width: 767px) 190px, 340px" />
-    <div>
+  <section class="statement">
+    <div class="plate carbon" data-plate>
+      <Image src={logo} alt="Cobra Mods logo: a coiled cobra in white" widths={[220, 340, 440, 680]} sizes="(max-width: 767px) 190px, 340px" />
+    </div>
+    <div class="words">
       <h2>Cars and maps, built by hand.</h2>
       <p class="lead">
         Cobra Mods is where I publish the game mods I build myself, mainly for BeamNG.drive. Each one has its own
@@ -71,13 +73,34 @@ const latest = getLatest(mods, featured);
   <DiscordBand />
 </Base>
 
+<script>
+  // The light on the carbon panel follows the mouse.
+  const plate = document.querySelector<HTMLElement>('[data-plate]');
+  if (plate && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    plate.addEventListener('pointermove', (e) => {
+      const r = plate.getBoundingClientRect();
+      plate.style.setProperty('--light-x', `${((e.clientX - r.left) / r.width) * 100}%`);
+      plate.style.setProperty('--light-y', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    plate.addEventListener('pointerleave', () => {
+      plate.style.removeProperty('--light-x');
+      plate.style.removeProperty('--light-y');
+    });
+  }
+</script>
+
 <style>
-  .statement { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--gutter); align-items: center; }
-  .statement img { width: 340px; justify-self: center; }
-  .statement h2 { max-width: 14ch; margin-bottom: 24px; }
-  .statement .btn { margin-top: 32px; }
+  .statement { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--section); border-top: 1px solid var(--line); }
+  .plate { display: grid; place-items: center; padding: 72px var(--gutter); border-right: 1px solid var(--line); }
+  .plate img { width: 340px; }
+  .words { align-self: center; padding: 72px var(--gutter); }
+  h2 { max-width: 14ch; margin-bottom: 24px; }
+  .words .btn { margin-top: 32px; }
+  .statement + :global(section) { margin-top: 0; }
   @media (max-width: 767px) {
     .statement { display: block; }
-    .statement img { width: 190px; margin-bottom: 36px; }
+    .plate { padding: 44px var(--gutter); border-width: 0 0 1px; }
+    .plate img { width: 190px; }
+    .words { padding-block: 48px 72px; }
   }
 </style>

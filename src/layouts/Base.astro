@@ -51,6 +51,13 @@ const ogImage = new URL(image.src, Astro.site).href;
     <meta property="og:image:width" content={String(image.width)} />
     <meta property="og:image:height" content={String(image.height)} />
     <meta property="og:image:alt" content={image.alt} />
+    {/* Plays the logo's opening animation on the home page, and once per visit elsewhere. */}
+    <script is:inline>
+      try {
+        if (location.pathname === '/' || !sessionStorage.getItem('intro')) document.documentElement.classList.add('intro');
+        sessionStorage.setItem('intro', '1');
+      } catch {}
+    </script>
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

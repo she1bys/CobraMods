@@ -134,7 +134,7 @@ const sheet = [
 
   <DiscordBand title="Need help with this mod?" text="Ask on Discord, or tell me about a bug you found." />
 
-  <div class="dock" data-dock inert>
+  <div class="dock carbon quiet" data-dock inert>
     <p><strong>{d.title}</strong><span>{file}</span></p>
     <a class="btn primary" href={d.downloadUrl}>Download</a>
   </div>
@@ -192,7 +192,7 @@ const sheet = [
     .features:not(:first-child) { margin-top: 48px; }
     .dock {
       position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-      padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line-strong);
+      padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-strong);
       transform: translateY(101%); visibility: hidden; transition: transform 0.45s var(--ease), visibility 0.45s;
     }
     .dock.show { transform: none; visibility: visible; }

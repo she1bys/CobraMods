@@ -1,0 +1,39 @@
+---
+import Cover from './Cover.astro';
+import { isoDate, modUrl, type Mod } from '../lib/mods';
+
+interface Props { mod: Mod; eager?: boolean }
+const { mod, eager } = Astro.props;
+const { title, tagline, game, category, version, releaseDate, draft } = mod.data;
+---
+
+<li
+  class="card zoom reveal"
+  data-name={title}
+  data-game={game}
+  data-category={category}
+  data-date={isoDate(releaseDate)}
+  data-search={[title, tagline, game, category].join(' ').toLowerCase()}
+>
+  <div class="frame"><Cover mod={mod} sizes="(max-width: 767px) 100vw, 60vw" decorative eager={eager} /></div>
+  <h2 class="badge-name"><a href={modUrl(mod)}>{title}</a></h2>
+  <p>{tagline}</p>
+  <ul class="facts">
+    {draft && <li>Draft</li>}
+    <li>{category}</li><li>{game}</li><li>Version {version}</li>
+  </ul>
+</li>
+
+<style>
+  .card { position: relative; min-width: 0; }
+  .frame { height: clamp(260px, 32vw, 520px); }
+  h2 { font-size: clamp(21px, 2vw, 30px); margin: 22px 0 8px; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  a:focus-visible { outline: 0; }
+  a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 6px; }
+  p { color: var(--soft); max-width: 52ch; margin-bottom: 10px; }
+  @media (max-width: 767px) {
+    .frame { height: auto; aspect-ratio: 16 / 10; margin: 0 calc(var(--gutter) * -1); }
+    h2 { margin-top: 18px; }
+  }
+</style>

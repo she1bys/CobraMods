@@ -1,0 +1,203 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import DiscordBand from '../../components/DiscordBand.astro';
+import Gallery from '../../components/Gallery.astro';
+import Hero from '../../components/Hero.astro';
+import ModGrid from '../../components/ModGrid.astro';
+import SpecStrip from '../../components/SpecStrip.astro';
+import Video from '../../components/Video.astro';
+import { coverAlt, formatDate, getMods, getRelated, isoDate, type Mod } from '../../lib/mods';
+import { DEFAULT_GAME } from '../../lib/shared';
+
+export async function getStaticPaths() {
+  const mods = await getMods();
+  return mods.map((mod) => ({ params: { slug: mod.id }, props: { mod, related: getRelated(mods, mod) } }));
+}
+interface Props { mod: Mod; related: Mod[] }
+const { mod, related } = Astro.props;
+const d = mod.data;
+const { Content } = await render(mod);
+const hasText = Boolean(mod.body?.trim());
+const og = await getImage({ src: d.coverImage, format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 82 });
+const isBeam = d.game === DEFAULT_GAME;
+const file = [`Version ${d.version}`, d.fileSize].filter(Boolean).join(', ');
+
+const sheet = [
+  ...(d.specs ?? []),
+  { label: 'Mod version', value: d.version },
+  ...(d.gameVersion ? [{ label: 'Game version', value: d.gameVersion }] : []),
+  ...(d.fileSize ? [{ label: 'File size', value: d.fileSize }] : []),
+  { label: 'Released', value: formatDate(d.releaseDate) },
+  ...(d.updatedDate ? [{ label: 'Updated', value: formatDate(d.updatedDate) }] : []),
+];
+---
+
+<Base
+  title={`${d.title} | ${d.category} mod for ${d.game} | Cobra Mods`}
+  description={d.tagline}
+  type="article"
+  image={{ src: og.src, width: 1200, height: 630, alt: coverAlt(mod) }}
+  overlay
+>
+  <Hero title={d.title} tagline={d.tagline} image={d.coverImage} mobileImage={d.coverImageMobile} focus={d.focusPoint} alt={coverAlt(mod)}>
+    <div slot="actions" class="get" data-get>
+      <p>{file}</p>
+      <a class="btn primary" href={d.downloadUrl}>Download</a>
+    </div>
+    <SpecStrip items={[
+      { label: 'Game', value: d.game },
+      { label: 'Category', value: d.category },
+      { label: 'Version', value: d.version },
+      d.updatedDate ? { label: 'Updated', value: formatDate(d.updatedDate) } : { label: 'Released', value: formatDate(d.releaseDate) },
+    ]} />
+  </Hero>
+
+  <div class="section intro">
+    {(hasText || d.features) && (
+      <div class="words">
+        {hasText && <div class="prose"><Content /></div>}
+        {d.features && (
+          <div class="features">
+            <h2>Features</h2>
+            <ul class="rows">{d.features.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    )}
+    <section class="sheet">
+      <h2>Spec sheet</h2>
+      <dl>{sheet.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+      {d.extraLinks && <ul class="links">{d.extraLinks.map((l) => <li><a class="inline-link" href={l.url}>{l.label}</a></li>)}</ul>}
+    </section>
+  </div>
+
+  {d.gallery && d.gallery.length > 0 && (
+    <section class="section"><h2 class="title">Gallery</h2><Gallery mod={mod} /></section>
+  )}
+
+  {d.videoUrl && (<section class="section"><h2 class="title">Video</h2><Video mod={mod} /></section>)}
+
+  <div class="section split">
+    <section id="install">
+      <h2 class="title">Installation</h2>
+      <ol class="steps">
+        {d.installSteps ? d.installSteps.map((s) => <li>{s}</li>) : (
+          <Fragment>
+            <li>Download the ZIP file. Do not extract it.</li>
+            <li>In the BeamNG.drive launcher, choose Manage User Folder, then Open in Explorer.</li>
+            <li>Open the <code>mods</code> folder. If it isn’t there, create it.</li>
+            <li>Move the ZIP file into that folder.</li>
+            <li>Start the game and check that the mod is enabled in the Mods Manager.</li>
+          </Fragment>
+        )}
+      </ol>
+      {isBeam && <a class="text-link" href="/install-guide/">Full install guide and fixes</a>}
+    </section>
+
+    {d.changelog && d.changelog.length > 0 && (
+      <section>
+        <h2 class="title">Changelog</h2>
+        <ol class="log">
+          {d.changelog.map((c) => (
+            <li>
+              <h3>{c.version}</h3>
+              {c.date && <time class="muted" datetime={isoDate(c.date)}>{formatDate(c.date)}</time>}
+              <ul>{c.changes.map((x) => <li>{x}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.credits && d.credits.length > 0 && (
+      <section>
+        <h2 class="title">Credits</h2>
+        <ul class="rows">
+          {d.credits.map((c) => (
+            <li>{c.url ? <a class="inline-link" href={c.url}>{c.name}</a> : c.name}{c.role && <span class="muted">{c.role}</span>}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  {related.length > 0 && (
+    <section class="section">
+      <div class="section-head"><h2>More mods</h2><a class="text-link" href="/mods/">All mods</a></div>
+      <ModGrid mods={related} />
+    </section>
+  )}
+
+  <DiscordBand title="Need help with this mod?" text="Ask on Discord, or tell me about a bug you found." />
+
+  <div class="dock" data-dock inert>
+    <p><strong>{d.title}</strong><span>{file}</span></p>
+    <a class="btn primary" href={d.downloadUrl}>Download</a>
+  </div>
+</Base>
+
+<script>
+  // On phones, a download bar slides in once the main button is out of view.
+  const get = document.querySelector('[data-get]');
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  if (get && dock) {
+    new IntersectionObserver(([entry]) => {
+      const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      dock.inert = !past;
+      dock.classList.toggle('show', past);
+    }).observe(get);
+  }
+</script>
+
+<style>
+  .get { display: flex; align-items: center; gap: 24px; }
+  .get p { color: var(--soft); }
+  .get .btn { min-width: 180px; }
+
+  .intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px clamp(40px, 7vw, 120px); align-items: start; }
+  .intro > :only-child { grid-column: 1 / -1; }
+  .features:not(:first-child) { margin-top: 64px; }
+  .features h2, .sheet h2, .split h2 { font-size: clamp(24px, 2.2vw, 32px); }
+  .title { margin-bottom: 28px; }
+  .rows { margin-top: 24px; border-top: 1px solid var(--line-strong); }
+  .rows li { display: flex; justify-content: space-between; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .split .rows { margin-top: 0; }
+  dl { margin-top: 24px; border-top: 1px solid var(--line-strong); }
+  dl div { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  dt { color: var(--muted); }
+  dd { font: 600 16px/1.4 var(--display); font-stretch: 108%; overflow-wrap: anywhere; }
+  .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .links a { display: inline-block; padding: 6px 0; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 7vw, 120px); align-items: start; }
+  .steps { counter-reset: step; margin-bottom: 16px; }
+  .steps li { counter-increment: step; position: relative; padding: 14px 0 14px 52px; border-top: 1px solid var(--line); }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 14px; font: 700 20px/1.4 var(--display); font-stretch: 125%; }
+  .log > li { display: grid; grid-template-columns: 110px 1fr; gap: 2px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .log h3 { font-size: 18px; line-height: 1.5; }
+  .log time { grid-column: 1; font-size: 15px; }
+  .log ul { grid-column: 2; grid-row: 1 / 3; padding-left: 18px; list-style: disc; }
+  .log ul li + li { margin-top: 6px; }
+  .log ul li::marker { color: var(--muted); }
+
+  .dock { display: none; }
+  @media (max-width: 899px) {
+    .get { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+    .get p { text-align: center; font-size: 16px; }
+    .intro, .split { grid-template-columns: minmax(0, 1fr); }
+    .features:not(:first-child) { margin-top: 48px; }
+    .dock {
+      position: fixed; inset: auto 0 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line-strong);
+      transform: translateY(101%); visibility: hidden; transition: transform 0.45s var(--ease), visibility 0.45s;
+    }
+    .dock.show { transform: none; visibility: visible; }
+    .dock p { min-width: 0; line-height: 1.3; font-size: 14px; color: var(--soft); }
+    .dock strong { display: block; font: 700 15px/1.3 var(--display); font-stretch: 112%; color: var(--text); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock .btn { flex: none; }
+    :global(body:has([data-dock]) footer) { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 479px) { .log > li { grid-template-columns: 1fr; } .log ul { grid-column: 1; grid-row: auto; margin-top: 8px; } }
+</style>

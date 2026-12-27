@@ -1,0 +1,21 @@
+---
+import { Picture } from 'astro:assets';
+import { coverAlt, type Mod } from '../lib/mods';
+
+interface Props { mod: Mod; sizes: string; decorative?: boolean; eager?: boolean }
+const { mod, sizes, decorative, eager } = Astro.props;
+const { coverImage, focusPoint } = mod.data;
+const widths = [320, 640, 960, 1280, 1600].filter((w) => w < coverImage.width);
+---
+
+<Picture
+  src={coverImage}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  widths={[...widths, Math.min(coverImage.width, 1920)]}
+  sizes={sizes}
+  alt={decorative ? '' : coverAlt(mod)}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  style={focusPoint && `object-position:${focusPoint}`}
+/>

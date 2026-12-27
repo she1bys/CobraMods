@@ -1,0 +1,39 @@
+---
+import Cover from './Cover.astro';
+import type { Mod } from '../lib/mods';
+import { youtubeId } from '../lib/shared';
+
+interface Props { mod: Mod }
+const { mod } = Astro.props;
+const id = youtubeId(mod.data.videoUrl!);
+---
+
+{/* Nothing is requested from YouTube until the visitor presses play. */}
+<a class="video frame" href={`https://www.youtube.com/watch?v=${id}`} data-video={id} data-title={`${mod.data.title} video`}>
+  <Cover mod={mod} sizes="(max-width: 767px) 100vw, 92vw" decorative />
+  <span class="btn light">Play video</span>
+</a>
+<p class="muted">Playing the video loads it from YouTube.</p>
+
+<script>
+  document.querySelector<HTMLAnchorElement>('[data-video]')?.addEventListener('click', function (e) {
+    e.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${this.dataset.video}?autoplay=1&rel=0`;
+    frame.title = this.dataset.title!;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.className = 'video-frame';
+    this.replaceWith(frame);
+    frame.focus();
+  });
+</script>
+
+<style>
+  .video { display: grid; place-items: center; aspect-ratio: 16 / 9; }
+  .video :global(picture) { position: absolute; inset: 0; opacity: 0.6; }
+  .video .btn { position: relative; }
+  p { margin-top: 12px; font-size: 15px; }
+  :global(.video-frame) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--surface); }
+  @media (max-width: 767px) { .video, :global(.video-frame) { width: calc(100% + var(--gutter) * 2); margin: 0 calc(var(--gutter) * -1); } }
+</style>

@@ -1,0 +1,139 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import type { Mod } from '../lib/mods';
+
+interface Props { mod: Mod }
+const { mod } = Astro.props;
+const items = await Promise.all(
+  mod.data.gallery!.map(async ({ image, alt }, i) => ({
+    image,
+    alt: alt ?? `${mod.data.title}, picture ${i + 1}`,
+    full: await getImage({ src: image, format: 'webp', quality: 84, width: Math.min(image.width, 2400) }),
+  })),
+);
+const total = items.length;
+---
+
+<div class="gallery" data-gallery>
+  {items.map((item, i) => (
+    <a class="frame" href={item.full.src} aria-label={`Open picture ${i + 1} of ${total}: ${item.alt}`}>
+      <Picture src={item.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 800, 1280, 1600, 1920].filter((w) => w <= item.image.width)} sizes="(max-width: 767px) 100vw, 60vw" alt="" loading="lazy" />
+    </a>
+  ))}
+</div>
+
+<dialog class="lightbox" aria-label={`${mod.data.title} pictures`}>
+  <div class="track" tabindex="-1">
+    {items.map((item) => (
+      <figure>
+        <img data-src={item.full.src} width={item.full.attributes.width} height={item.full.attributes.height} alt={item.alt} decoding="async" />
+      </figure>
+    ))}
+  </div>
+  <div class="bar">
+    <p aria-live="polite"><span data-pos>1</span> / {total}</p>
+    <div class="controls">
+      {total > 1 && (
+        <Fragment>
+          <button type="button" data-prev aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+          <button type="button" data-next aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+        </Fragment>
+      )}
+      <button type="button" data-close aria-label="Close pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const box = document.querySelector<HTMLDialogElement>('.lightbox');
+  if (gallery && box) {
+    const links = [...gallery.querySelectorAll('a')];
+    const track = box.querySelector<HTMLElement>('.track')!;
+    const images = [...track.querySelectorAll('img')];
+    const pos = box.querySelector<HTMLElement>('[data-pos]')!;
+    const prev = box.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = box.querySelector<HTMLButtonElement>('[data-next]');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+
+    const load = (i: number) => {
+      const img = images[i];
+      if (img?.dataset.src) {
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+      }
+    };
+    const update = (i: number) => {
+      index = i;
+      pos.textContent = String(i + 1);
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === images.length - 1;
+      [i, i + 1, i - 1].forEach(load);
+    };
+    const go = (i: number, jump = false) => {
+      const to = Math.max(0, Math.min(images.length - 1, i));
+      update(to);
+      track.scrollTo({ left: to * track.clientWidth, behavior: jump || calm.matches ? 'instant' : 'smooth' });
+    };
+
+    links.forEach((link, i) =>
+      link.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        box.showModal();
+        track.focus({ preventScroll: true });
+        go(i, true);
+      }),
+    );
+    // Swiping is the browser's own scrolling with snap points; this only keeps the counter in step.
+    let timer = 0;
+    track.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (box.open && i !== index) update(i);
+      }, 90);
+    });
+    box.addEventListener('keydown', (e) => {
+      const to = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: images.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      go(to);
+    });
+    prev?.addEventListener('click', () => go(index - 1));
+    next?.addEventListener('click', () => go(index + 1));
+    box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => (e.target as HTMLElement).tagName === 'FIGURE' && box.close());
+    box.addEventListener('close', () => links[index].focus());
+    addEventListener('resize', () => box.open && go(index, true));
+  }
+</script>
+
+<style>
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.1vw, 16px); }
+  .gallery a { aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .gallery a:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .gallery :global(picture) { height: 100%; }
+
+  .lightbox { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #050605; color: var(--text); overflow: hidden; overscroll-behavior: contain; }
+  .track { height: 100%; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; }
+  .track::-webkit-scrollbar { display: none; }
+  figure { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: 72px clamp(0px, 5vw, 80px); }
+  figure img { max-width: 100%; max-height: calc(100dvh - 144px); width: auto; height: auto; object-fit: contain; }
+  .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 12px var(--gutter); pointer-events: none; }
+  .bar p { font: 600 16px/1 var(--display); font-stretch: 112%; }
+  .controls { display: flex; gap: 8px; pointer-events: auto; margin-right: -10px; }
+  .controls button { width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; transition: opacity 0.2s; }
+  .controls button:disabled { opacity: 0.3; cursor: default; }
+  .controls button:focus-visible { outline-offset: -4px; }
+  svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  @media (max-width: 767px) {
+    figure { padding-inline: 0; }
+    .gallery { margin: 0 calc(var(--gutter) * -1); gap: 4px; }
+    /* Arrows move to the bottom, within reach of a thumb */
+    .controls button[data-prev], .controls button[data-next] { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .controls button[data-prev] { left: 12px; }
+    .controls button[data-next] { right: 12px; }
+  }
+</style>

@@ -1,0 +1,152 @@
+---
+import Base from '../../layouts/Base.astro';
+import DiscordBand from '../../components/DiscordBand.astro';
+import ModGrid from '../../components/ModGrid.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getMods, uniqueValues } from '../../lib/mods';
+
+const mods = await getMods();
+const games = uniqueValues(mods, 'game');
+const categories = uniqueValues(mods, 'category');
+const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
+---
+
+<Base title="All mods | Cobra Mods" description="Browse every Cobra Mods release. Search by name and filter by game or category.">
+  <PageHead title="Mods" text={mods.length ? undefined : 'Nothing is published yet. New mods will appear here.'} />
+  {mods.length > 0 && (
+    <div class="wrap">
+      <form class="filters" role="search" aria-label="Find a mod">
+        <div class="search">
+          <label for="q">Search</label>
+          <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Name or keyword" />
+        </div>
+        <div>
+          <label for="game">Game</label>
+          <select id="game" name="game"><option value="">All games</option>{games.map((g) => <option>{g}</option>)}</select>
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category" name="category"><option value="">All categories</option>{categories.map((c) => <option>{c}</option>)}</select>
+        </div>
+        <div>
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort"><option value="">Newest</option><option value="name">Name</option></select>
+        </div>
+      </form>
+      <div class="status">
+        <p class="muted" aria-live="polite" data-count>{count}</p>
+        <button class="text-link clear" type="button" data-clear hidden>Clear filters</button>
+      </div>
+      <ModGrid mods={mods} eager />
+      <div class="none" data-none hidden>
+        <h2>No mods match</h2>
+        <p class="lead">Try a different word, or clear the filters to see everything.</p>
+      </div>
+    </div>
+  )}
+  <DiscordBand />
+  <noscript><style is:inline>.filters { display: none !important; }</style></noscript>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters');
+  const grid = document.querySelector<HTMLElement>('.mod-grid');
+  if (form && grid) {
+    const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const none = document.querySelector<HTMLElement>('[data-none]')!;
+    const clear = document.querySelector<HTMLElement>('[data-clear]')!;
+    const fields = ['q', 'game', 'category', 'sort'].map((n) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement);
+    const [q, game, category, sort] = fields;
+
+    const apply = () => {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const shown = cards.filter(
+        ({ dataset: d }) =>
+          words.every((w) => d.search!.includes(w)) &&
+          (!game.value || d.game === game.value) &&
+          (!category.value || d.category === category.value),
+      );
+      // The cards arrive newest first, so only sorting by name needs work.
+      if (sort.value === 'name') shown.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, undefined, { numeric: true }));
+      grid.replaceChildren(...shown);
+      const total = cards.length === 1 ? '1 mod' : `${cards.length} mods`;
+      count.textContent = shown.length === cards.length ? total : `${shown.length} of ${total}`;
+      none.hidden = shown.length > 0;
+      clear.hidden = fields.every((f) => !f.value.trim());
+    };
+    const read = () => {
+      const params = new URLSearchParams(location.search);
+      for (const f of fields) {
+        const wanted = params.get(f.name) ?? '';
+        // Ignore values that are not in the list, such as an old category name.
+        f.value = f instanceof HTMLSelectElement && ![...f.options].some((o) => o.value === wanted) ? '' : wanted;
+      }
+      apply();
+    };
+    let timer = 0;
+    const write = () => {
+      const params = new URLSearchParams();
+      for (const f of fields) if (f.value.trim()) params.set(f.name, f.value.trim());
+      history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+    };
+    form.addEventListener('input', () => {
+      apply();
+      clearTimeout(timer);
+      timer = window.setTimeout(write, 200);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      q.blur(); // puts the phone keyboard away
+    });
+    clear.addEventListener('click', () => {
+      for (const f of fields) f.value = '';
+      apply();
+      write();
+      q.focus();
+    });
+    addEventListener('popstate', read);
+    addEventListener('pageshow', read); // browsers restore old field values when going back
+    read();
+  }
+</script>
+
+<style>
+  .wrap { padding: 0 var(--gutter); }
+  .filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; border: solid var(--line-strong); border-width: 1px 0; }
+  .filters > div { position: relative; border-left: 1px solid var(--line); min-width: 0; }
+  .filters > div:first-child { border: 0; }
+  .filters > div:focus-within { box-shadow: inset 0 -2px var(--accent); }
+  label { position: absolute; top: 13px; left: 20px; color: var(--muted); font-size: 14px; line-height: 1.4; pointer-events: none; }
+  .search label { left: 0; }
+  input, select { width: 100%; height: 76px; padding: 32px 20px 10px; border: 0; border-radius: 0; background: transparent; font: 600 17px/1.4 var(--display); font-stretch: 112%; appearance: none; text-overflow: ellipsis; }
+  .search input { padding-left: 0; }
+  select { padding-right: 36px; cursor: pointer; background: no-repeat right 18px bottom 22px / 11px 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7' fill='none' stroke='%239a9f99' stroke-width='1.5'%3E%3Cpath d='m1 1 4.500 4.500L10 1'/%3E%3C/svg%3E"); }
+  option { background: var(--surface); color: var(--text); font-family: var(--body); }
+  input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+  input:focus-visible, select:focus-visible { outline-offset: -2px; }
+  .status { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 20px 0 28px; }
+  .clear { background: none; border-width: 0 0 1px; cursor: pointer; }
+  .none { padding: 40px 0 24px; }
+  .none p { margin-top: 14px; }
+  @media (max-width: 1099px) {
+    .filters { grid-template-columns: 1fr 1fr 1.25fr 0.9fr; }
+    input, select { padding-left: 14px; font-stretch: 100%; }
+    label { left: 14px; }
+    select { padding-right: 26px; background-position-x: right 8px; }
+  }
+  @media (max-width: 767px) {
+    .filters { grid-template-columns: 1fr 1fr; }
+    .filters > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+    .filters > div:nth-child(2) { border-left: 0; }
+    .filters > div:nth-child(2) label { left: 0; }
+    .filters > div:nth-child(2) select { padding-left: 0; }
+    .filters > div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+    .filters > div:last-child label { left: 0; }
+    .filters > div:last-child select { padding-left: 0; }
+    label { top: 9px; left: 16px; }
+    input, select { height: 66px; padding: 28px 16px 8px; }
+    select { padding-right: 24px; background-position: right 4px bottom 19px; }
+    .filters > div:nth-child(2) select { background-position-x: right 14px; }
+  }
+</style>

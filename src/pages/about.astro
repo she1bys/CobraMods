@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.webp';
+import { Content } from '../content/about.md';
+import Base from '../layouts/Base.astro';
+import DiscordBand from '../components/DiscordBand.astro';
+import PageHead from '../components/PageHead.astro';
+import { getMods, modUrl } from '../lib/mods';
+
+const credited = (await getMods()).filter((m) => m.data.credits?.length);
+---
+
+<Base title="About | Cobra Mods" description="Who makes Cobra Mods, and credits for the people whose work is included.">
+  <PageHead title="About Cobra Mods" />
+  <div class="who">
+    <div class="prose"><Content /></div>
+    <Image src={logo} alt="Cobra Mods logo: a coiled silver and green cobra" widths={[200, 300, 400, 600]} sizes="(max-width: 767px) 180px, 300px" loading="eager" />
+  </div>
+  <section class="section">
+    <h2>Credits</h2>
+    <dl>
+      {credited.map((m) => (
+        <div>
+          <dt><a class="inline-link" href={modUrl(m)}>{m.data.title}</a></dt>
+          <dd>
+            {m.data.credits!.map((c) => (
+              <span>{c.url ? <a class="inline-link" href={c.url}>{c.name}</a> : c.name}{c.role && <span class="muted">, {c.role}</span>}</span>
+            ))}
+          </dd>
+        </div>
+      ))}
+      <div><dt>BeamNG.drive</dt><dd><span><a class="inline-link" href="https://www.beamng.com/">BeamNG GmbH</a>, who make the game these mods are built for</span></dd></div>
+      <div><dt>Typefaces</dt><dd><span>Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil, all under the SIL Open Font License</span></dd></div>
+    </dl>
+  </section>
+  <DiscordBand />
+</Base>
+
+<style>
+  .who { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--gutter); align-items: center; padding: 0 var(--gutter); }
+  .who .prose { font-size: clamp(18px, 1.5vw, 20px); color: var(--soft); }
+  .who img { width: 300px; justify-self: center; }
+  dl { margin-top: 32px; border-top: 1px solid var(--line-strong); }
+  dl > div { display: grid; grid-template-columns: 1fr 2fr; gap: 6px 32px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  dt { font-weight: 600; }
+  dd > span { display: block; color: var(--soft); }
+  @media (max-width: 767px) { .who, dl > div { display: block; } .who img { width: 180px; margin-top: 40px; } dd { margin-top: 6px; } }
+</style>

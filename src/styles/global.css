@@ -1,0 +1,173 @@
+@font-face {
+  font-family: 'Hubot Sans';
+  src: url('@fontsource-variable/hubot-sans/files/hubot-sans-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hubot Sans';
+  src: url('@fontsource-variable/hubot-sans/files/hubot-sans-latin-ext-wdth-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Hubot Sans only has a slab "I" and a slashed zero. These two plain
+   characters come from its sister typeface (see fonts/plain-i0-LICENSE.txt). */
+@font-face {
+  font-family: 'Hubot Sans';
+  src: url('../assets/fonts/plain-i0.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+30, U+49;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Widened Arial, so text barely moves when the real display font arrives. */
+@font-face {
+  font-family: 'Display Fallback';
+  src: local('Arial Bold'), local('Arial'), local('Liberation Sans Bold');
+  size-adjust: 118%;
+  ascent-override: 82%;
+  descent-override: 20%;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0a;
+  --surface: #121412;
+  --line: #2a2e2a;
+  --line-strong: #5a605a;
+  --text: #ecede8;
+  --soft: #c9ccc5;
+  --muted: #9a9f99;
+  --accent: #26b264;
+  --enamel: #053719;
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --gap: clamp(20px, 3.2vw, 48px);
+  --section: clamp(80px, 8.4vw, 120px);
+  --display: 'Hubot Sans', 'Display Fallback', Arial, sans-serif;
+  --body: 'Hanken Grotesk', Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; }
+main:focus { outline: 0; }
+img, picture { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration: none; }
+ul[class], ol[class] { list-style: none; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+h1 { font-size: clamp(36px, 6vw, 88px); }
+h2 { font-size: clamp(28px, 3.6vw, 54px); }
+h3 { font-size: clamp(19px, 1.7vw, 24px); }
+.badge-name { text-transform: uppercase; }
+
+.section { padding: var(--section) var(--gutter) 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(28px, 3vw, 40px); }
+.lead { color: var(--soft); font-size: clamp(18px, 1.5vw, 20px); max-width: 52ch; text-wrap: pretty; }
+.muted { color: var(--muted); }
+.text-link {
+  display: inline-block;
+  padding: 10px 0 3px;
+  border-bottom: 1px solid var(--line-strong);
+  transition: border-color 0.3s;
+  white-space: nowrap;
+}
+.text-link:hover { border-color: var(--text); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.btn:hover { border-color: var(--text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.primary:hover { background: #38c878; border-color: #38c878; }
+.btn.light { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn.light:hover { background: #fff; border-color: #fff; }
+
+/* Small facts separated by thin rules */
+.facts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -13px; clip-path: inset(0 0 0 13px); color: var(--muted); font-size: 15px; line-height: 1.4; }
+.facts li { padding: 0 12px; border-left: 1px solid var(--line-strong); }
+
+/* Long-form text written in Markdown */
+.prose { max-width: 64ch; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: clamp(24px, 2.2vw, 32px); margin-top: 2em; }
+.prose h3 { margin-top: 1.8em; }
+.prose > :first-child { margin-top: 0; }
+.prose a, .inline-link { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.prose a:hover, .inline-link:hover { text-decoration-thickness: 2px; }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+.prose li::marker { color: var(--muted); }
+.prose img { width: 100%; }
+code { font: 500 0.92em/1.5 ui-monospace, 'SF Mono', Consolas, monospace; background: var(--surface); border: 1px solid var(--line); padding: 2px 6px; overflow-wrap: anywhere; }
+
+/* Pictures zoom slowly inside a fixed frame */
+.frame { position: relative; overflow: hidden; background: var(--surface); }
+.frame picture { height: 100%; }
+.frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+@media (hover: hover) {
+  .zoom:hover .frame img, a.frame:hover img { transform: scale(1.035); }
+}
+
+.skip { position: absolute; left: var(--gutter); top: -100px; z-index: 20; }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Gentle scroll reveal, done entirely in CSS where the browser supports it */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes rise { from { transform: translateY(44px); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}

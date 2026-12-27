@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.webp';
+import studio from '../assets/studio.webp';
+import studioTall from '../assets/studio-tall.webp';
+import Base from '../layouts/Base.astro';
+import DiscordBand from '../components/DiscordBand.astro';
+import Hero from '../components/Hero.astro';
+import Latest from '../components/Latest.astro';
+import SpecStrip from '../components/SpecStrip.astro';
+import { links } from '../config';
+import { coverAlt, formatDate, getFeatured, getLatest, getMods, modUrl } from '../lib/mods';
+
+const mods = await getMods();
+const featured = getFeatured(mods);
+const latest = getLatest(mods, featured);
+---
+
+<Base title="Cobra Mods | Car and map mods for BeamNG.drive" overlay>
+  {featured ? (
+    <Hero
+      title={featured.data.title}
+      tagline={featured.data.tagline}
+      image={featured.data.coverImage}
+      mobileImage={featured.data.coverImageMobile}
+      focus={featured.data.focusPoint}
+      alt={coverAlt(featured)}
+    >
+      <Fragment slot="actions">
+        <a class="btn primary" href={modUrl(featured)}>View this mod</a>
+        <a class="btn" href="/mods/">All mods</a>
+      </Fragment>
+      <SpecStrip items={[
+        { label: 'Game', value: featured.data.game },
+        { label: 'Category', value: featured.data.category },
+        { label: 'Version', value: featured.data.version },
+        { label: 'Released', value: formatDate(featured.data.releaseDate) },
+      ]} />
+    </Hero>
+  ) : (
+    <Hero title="Cobra Mods" tagline="Car and map mods, mainly for BeamNG.drive. The first one isn’t published yet." image={studio} mobileImage={studioTall} alt="A car hidden under a cover in a dark studio">
+      <Fragment slot="actions">
+        {links.discord && <a class="btn primary" href={links.discord}>Join Discord</a>}
+        <a class="btn" href="/about/">About Cobra Mods</a>
+      </Fragment>
+    </Hero>
+  )}
+
+  {latest.length > 0 && (
+    <section class="section">
+      <div class="section-head">
+        <h2>{mods.length > 1 ? 'Latest releases' : 'Latest release'}</h2>
+        <a class="text-link" href="/mods/">All mods</a>
+      </div>
+      <Latest mods={latest} />
+    </section>
+  )}
+
+  <section class="section statement">
+    <Image src={logo} alt="Cobra Mods logo: a coiled silver and green cobra" widths={[220, 340, 440, 680]} sizes="(max-width: 767px) 190px, 340px" />
+    <div>
+      <h2>Cars and maps, built by hand.</h2>
+      <p class="lead">
+        Cobra Mods is where I publish the game mods I build myself, mainly for BeamNG.drive. Each one has its own
+        page with everything you need to download it, install it and get driving.
+      </p>
+      <a class="btn" href="/about/">About Cobra Mods</a>
+    </div>
+  </section>
+
+  <DiscordBand />
+</Base>
+
+<style>
+  .statement { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--gutter); align-items: center; }
+  .statement img { width: 340px; justify-self: center; }
+  .statement h2 { max-width: 14ch; margin-bottom: 24px; }
+  .statement .btn { margin-top: 32px; }
+  @media (max-width: 767px) {
+    .statement { display: block; }
+    .statement img { width: 190px; margin-bottom: 36px; }
+  }
+</style>

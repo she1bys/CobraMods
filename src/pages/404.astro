@@ -1,0 +1,15 @@
+---
+import studio from '../assets/studio.webp';
+import studioTall from '../assets/studio-tall.webp';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+---
+
+<Base title="Page not found | Cobra Mods" description="This page doesn’t exist." noindex overlay>
+  <Hero title="Page not found" badge={false} tagline="The link may be old, or the mod may have been removed." image={studio} mobileImage={studioTall} alt="A car hidden under a cover in a dark studio">
+    <Fragment slot="actions">
+      <a class="btn primary" href="/mods/">See all mods</a>
+      <a class="btn" href="/">Go home</a>
+    </Fragment>
+  </Hero>
+</Base>

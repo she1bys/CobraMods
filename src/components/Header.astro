@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import head from '../assets/brand/logo-head.webp';
+import { links, site } from '../config';
+
+interface Props { overlay?: boolean }
+const { overlay } = Astro.props;
+const nav = [
+  { href: '/mods/', label: 'Mods' },
+  { href: '/install-guide/', label: 'Install Guide' },
+  { href: '/about/', label: 'About' },
+];
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+
+<header class:list={{ overlay }}>
+  <a class="brand" href="/" aria-label={`${site.name}, home`}>
+    <Image src={head} alt="" height={56} densities={[1, 2, 3]} loading="eager" />
+    <span>Cobra <span>Mods</span></span>
+  </a>
+  <nav class="desktop" aria-label="Main">
+    {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+  </nav>
+  {links.discord && <a class="btn discord" href={links.discord}>Join Discord</a>}
+  <button class="toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Open menu"><i></i></button>
+</header>
+
+<dialog id="menu" aria-label="Menu">
+  <div class="menu-top">
+    <Image src={head} alt="" height={48} densities={[1, 2, 3]} loading="lazy" />
+    <button class="close" type="button" aria-label="Close menu"><i></i></button>
+  </div>
+  <nav aria-label="Menu">
+    <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+    {nav.map((n) => <a href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+  </nav>
+  {links.discord && <a class="btn primary" href={links.discord}>Join Discord</a>}
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  document.querySelector('header .toggle')!.addEventListener('click', () => menu.showModal());
+  menu.querySelector('.close')!.addEventListener('click', () => menu.close());
+  // Leaving the phone layout with the menu open would strand it, so close it.
+  matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && menu.close());
+  // Coming back with the browser's back button should not show an open menu.
+  addEventListener('pagehide', () => menu.close());
+</script>
+
+<style>
+  header {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    padding: 18px var(--gutter);
+  }
+  .overlay { position: absolute; inset: 0 0 auto; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+  .brand img { height: 56px; width: auto; }
+  .brand > span { font: 700 18px/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; white-space: nowrap; }
+  .desktop { display: flex; gap: 36px; }
+  .desktop a { padding: 10px 0 6px; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  .desktop a:hover { border-color: var(--line-strong); }
+  .desktop a[aria-current] { border-color: var(--accent); }
+  .discord { min-height: 44px; padding: 6px 20px; font-size: 15px; white-space: nowrap; }
+  .toggle, .close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .toggle { display: none; margin-right: -9px; }
+  .toggle i { width: 26px; height: 9px; border: solid var(--text); border-width: 1.5px 0; }
+
+  dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 12px var(--gutter) calc(28px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); }
+  dialog[open] { display: flex; flex-direction: column; animation: fade 0.35s var(--ease); }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; }
+  .menu-top img { height: 48px; width: auto; }
+  .close { margin-right: -9px; }
+  .close i { position: relative; width: 26px; height: 26px; }
+  .close i::before, .close i::after { content: ''; position: absolute; top: 12px; left: 0; width: 26px; height: 1.5px; background: var(--text); transform: rotate(45deg); }
+  .close i::after { transform: rotate(-45deg); }
+  dialog nav { margin: auto 0 28px; }
+  dialog nav a { display: block; padding: 18px 0; border-top: 1px solid var(--line); font: 700 28px/1.1 var(--display); font-stretch: 125%; letter-spacing: -0.015em; }
+  dialog nav a[aria-current='page'] { color: var(--accent); }
+  @keyframes fade { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (max-width: 767px) {
+    header { gap: 12px; padding: 12px var(--gutter); }
+    .desktop { display: none; }
+    .toggle { display: grid; }
+    .brand { gap: 10px; }
+    .brand img { height: 46px; }
+    .brand > span { font-size: 15px; }
+    .brand > span > span { display: block; }
+    .discord { padding: 6px 14px; }
+  }
+  @media (max-width: 349px) { .brand > span { display: none; } }
+</style>

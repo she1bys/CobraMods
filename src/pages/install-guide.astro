@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import DiscordBand from '../components/DiscordBand.astro';
+import PageHead from '../components/PageHead.astro';
+
+const docs = 'https://documentation.beamng.com';
+const fixes = [
+  { title: 'The mod doesn’t show up in the game', steps: [
+    'Check that the ZIP is in the mods folder of your user folder, not in the folder where the game is installed.',
+    'Make sure you moved the original ZIP and did not extract it.',
+    'Open the Mods Manager in the game and check that the mod is enabled.',
+    'Compare the mod’s game version with yours. An outdated mod may not load.',
+  ] },
+  { title: '“No Texture” or “No Material” surfaces', steps: [
+    'Disable all mods in the Mods Manager.',
+    'In the launcher, open Support Tools and choose Clear Cache.',
+    'Start the game. If the problem is gone, turn your mods back on a few at a time to find the one causing it.',
+    'Delete that mod and clear the cache once more.',
+  ] },
+  { title: 'The game crashes, or loading never finishes', steps: [
+    'In the launcher, open Support Tools and start Safe Mode. It runs the game with a temporary empty user folder, so none of your mods load.',
+    'If the game works in Safe Mode, something in your user folder is the cause, often a mod.',
+    'Clear the cache, then add your mods back a few at a time.',
+  ] },
+  { title: 'A car behaves strangely, or sounds are missing', steps: [
+    'Check that the mod was made for your version of the game.',
+    'Disable your other mods and try again. Two mods can conflict with each other.',
+    'BeamNG recommends using no more than 20 to 30 mods at the same time.',
+  ] },
+  { title: 'Mods stopped working after a game update', steps: [
+    'Major updates clean up the user folder automatically. Files the game doesn’t recognize are moved to a backup folder next to the current one.',
+    'Clear the cache from Support Tools in the launcher.',
+    'Look for a newer version of the mod. When you update one by hand, remove the old ZIP so you don’t have both.',
+  ] },
+];
+const sources = [
+  ['Installing mods', '/tutorials/mods/installing-mods/'],
+  ['Troubleshooting mods', '/tutorials/mods/troubleshooting-mods/'],
+  ['User folder', '/support/userfolder/'],
+  ['Safe Mode', '/support/launcher_support_tools/safe_mode/'],
+  ['Clear Cache', '/support/launcher_support_tools/clear_cache/'],
+];
+---
+
+<Base title="How to install BeamNG.drive mods | Cobra Mods" description="Install a BeamNG.drive mod step by step, find the mods folder, and fix common problems such as missing textures and crashes.">
+  <PageHead title="Install guide" text="How to install a downloaded mod in BeamNG.drive, and what to try when something goes wrong." />
+
+  <div class="guide">
+    <section>
+      <h2>Install a mod</h2>
+      <ol class="steps">
+        <li><h3>Download the ZIP file</h3><p>Keep it as it is. The game reads mods straight from the ZIP, so do not extract it.</p></li>
+        <li><h3>Open your user folder</h3><p>In the BeamNG.drive launcher, choose <strong>Manage User Folder</strong>, then <strong>Open in Explorer</strong>. Mods go here, never in the folder where the game is installed.</p></li>
+        <li><h3>Find the mods folder</h3><p>Open the folder named <code>mods</code> inside the current version’s folder. If it isn’t there, create it.</p></li>
+        <li><h3>Move the ZIP into it</h3><p>Drag the ZIP file into <code>mods</code>.</p></li>
+        <li><h3>Start the game</h3><p>Open the <strong>Mods Manager</strong> and check that the mod is listed and enabled. You can also turn mods on and off there.</p></li>
+      </ol>
+    </section>
+
+    <aside>
+      <h2>Where the folder is</h2>
+      <p>If you haven’t moved your user folder, mods go here:</p>
+      <dl>
+        <div><dt>Windows</dt><dd><code>%LocalAppData%\BeamNG\BeamNG.drive\current\mods</code></dd></div>
+        <div><dt>Linux</dt><dd><code>~/.local/share/BeamNG/BeamNG.drive/current/mods</code></dd></div>
+      </dl>
+      <p>On Windows you can paste that path into the File Explorer address bar.</p>
+      <h2>Stay safe</h2>
+      <p>A BeamNG.drive mod is a ZIP file. Be careful with any “mod” that comes as an EXE.</p>
+    </aside>
+  </div>
+
+  <section class="section">
+    <h2>Common fixes</h2>
+    <div class="fixes">
+      {fixes.map((f) => <div><h3>{f.title}</h3><ul>{f.steps.map((s) => <li>{s}</li>)}</ul></div>)}
+    </div>
+    <p class="muted sources">
+      Checked on 27 December 2026 against the official BeamNG documentation:{' '}
+      {sources.map(([label, path], i) => <Fragment>{i > 0 && ', '}<a class="inline-link" href={docs + path}>{label}</a></Fragment>)}.
+    </p>
+  </section>
+
+  <DiscordBand title="Still stuck?" text="Tell me which mod it is, your game version and what you see on screen." />
+</Base>
+
+<style>
+  .guide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px clamp(40px, 7vw, 120px); padding: 0 var(--gutter); align-items: start; }
+  .guide h2 { font-size: clamp(24px, 2.2vw, 32px); }
+  .steps { counter-reset: step; margin-top: 28px; }
+  .steps li { counter-increment: step; position: relative; padding: 24px 0 26px clamp(56px, 6vw, 88px); border-top: 1px solid var(--line); }
+  .steps li:first-child { border-color: var(--line-strong); }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 20px; font: 700 clamp(28px, 3vw, 40px)/1 var(--display); font-stretch: 125%; }
+  .steps p { margin-top: 8px; color: var(--soft); max-width: 56ch; }
+  aside p { margin-top: 16px; color: var(--soft); }
+  aside h2:not(:first-child) { margin-top: 56px; }
+  aside dl { margin-top: 20px; border-top: 1px solid var(--line-strong); }
+  aside dl div { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+  aside dt { color: var(--muted); font-size: 15px; margin-bottom: 6px; }
+  .fixes { margin-top: 36px; }
+  .fixes > div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px var(--gap); padding: 32px 0; border-top: 1px solid var(--line-strong); }
+  .fixes h3 { max-width: 20ch; }
+  .fixes ul { padding-left: 18px; color: var(--soft); max-width: 66ch; }
+  .fixes li + li { margin-top: 8px; }
+  .fixes li::marker { color: var(--muted); }
+  .sources { padding-top: 24px; border-top: 1px solid var(--line-strong); font-size: 15px; max-width: none; }
+  @media (max-width: 767px) { .guide, .fixes > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

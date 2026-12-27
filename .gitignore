@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env*
+.DS_Store
+Thumbs.db
+
+# Mod downloads belong in GitHub Releases, never in this repo
+*.zip
+*.7z
+*.rar

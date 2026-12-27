@@ -1,0 +1,23 @@
+---
+import { links } from '../config';
+interface Props { title?: string; text?: string }
+const {
+  title = 'Join Cobra Mods on Discord',
+  text = 'Report a bug, ask for install help, or see what I’m working on next.',
+} = Astro.props;
+---
+
+{links.discord && (
+  <section>
+    <div><h2>{title}</h2><p>{text}</p></div>
+    <a class="btn light" href={links.discord}>Join the Discord</a>
+  </section>
+)}
+
+<style>
+  section { margin-top: var(--section); background: var(--enamel); padding: clamp(56px, 6.2vw, 88px) var(--gutter); display: flex; justify-content: space-between; align-items: end; gap: 28px 40px; }
+  p { margin-top: 16px; max-width: 46ch; color: #d5ddd4; }
+  .btn { flex: none; }
+  :focus-visible { outline-color: var(--text); }
+  @media (max-width: 767px) { section { flex-direction: column; align-items: stretch; } }
+</style>

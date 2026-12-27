@@ -1,0 +1,23 @@
+---
+interface Props { items: { label: string; value: string }[] }
+const { items } = Astro.props;
+---
+
+<dl style={`--n:${items.length}`}>
+  {items.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
+</dl>
+
+<style>
+  dl { display: grid; grid-template-columns: repeat(var(--n), 1fr); border-top: 1px solid #454b45; }
+  div { padding: 16px 16px 26px 20px; border-left: 1px solid var(--line); min-width: 0; }
+  div:first-child { padding-left: 0; border: 0; }
+  dt { color: var(--muted); font-size: 14px; }
+  dd { font: 600 18px/1.4 var(--display); font-stretch: 112%; overflow-wrap: break-word; }
+  @media (max-width: 599px) {
+    dl { grid-template-columns: 1fr 1fr; }
+    div { padding: 12px 8px 14px 18px; }
+    div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    dd { font-size: 16px; }
+  }
+</style>

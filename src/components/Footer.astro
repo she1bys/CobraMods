@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import head from '../assets/brand/logo-head.webp';
+import { linkLabels, links, site } from '../config';
+
+const external = (Object.keys(links) as (keyof typeof links)[]).filter((k) => links[k]);
+---
+
+<footer>
+  <div class="top">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <Image src={head} alt="" height={56} densities={[1, 2, 3]} loading="lazy" />
+      <span>Cobra Mods</span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/mods/">Mods</a>
+      <a href="/install-guide/">Install Guide</a>
+      <a href="/about/">About</a>
+      {external.map((k) => <a href={links[k]}>{linkLabels[k]}</a>)}
+    </nav>
+  </div>
+  <div class="bottom">
+    <p>&copy; {new Date().getFullYear()} {site.name}</p>
+    <p>
+      {site.name} is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by any game
+      developer or car manufacturer. All trademarks belong to their owners.
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer { padding: 56px var(--gutter) calc(48px + env(safe-area-inset-bottom)); font-size: 16px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-bottom: 36px; }
+  .brand { display: flex; align-items: center; gap: 14px; font: 700 18px/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; }
+  .brand img { height: 56px; width: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+  nav a { padding: 8px 0; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  nav a:hover { border-color: var(--line-strong); }
+  .bottom { display: flex; justify-content: space-between; gap: 16px 48px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  .bottom p:first-child { white-space: nowrap; }
+  .bottom p:last-child { max-width: 62ch; }
+  @media (max-width: 767px) {
+    .top { display: block; }
+    nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: 28px; }
+    nav a { padding: 10px 0; }
+    .bottom { flex-direction: column; }
+  }
+</style>

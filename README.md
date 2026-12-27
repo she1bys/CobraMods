@@ -19,6 +19,7 @@ You only need this file to run the site, add mods and put it online.
 - [Pictures for social media](#pictures-for-social-media)
 - [What's new and Coming next](#whats-new-and-coming-next)
 - [Download numbers](#download-numbers)
+- [Arabic version](#arabic-version)
 
 ## Use the admin panel
 
@@ -264,8 +265,8 @@ Use your GitHub username in the last row, without the repository name. The AAAA 
 |---|---|
 | Discord, YouTube and other links | the admin panel, under **Site links**, or `src/links.json` |
 | About page text | `src/content/about.md` |
-| Home page text | `src/pages/index.astro` |
-| Install guide | `src/pages/install-guide.astro` |
+| Home page text | `src/pages/[...lang]/index.astro` |
+| Install guide | `src/pages/[...lang]/install-guide.astro` |
 | Install guide PDF | `public/cobra-mods-installation-guide.pdf`. It is a separate file and doesn't change with the page |
 | Colors | the top of `src/styles/global.css` |
 | Logo | `src/assets/brand/` |
@@ -376,6 +377,16 @@ Every published mod gets three pictures and a caption, made from its cover: [cob
 
 A mod's page can show how often it was downloaded. This only works for files on GitHub Releases, because ModsFire doesn't share its numbers. Name the tags of one mod alike, such as `lc300-v7` and `lc300-v8`, and all its versions are added up. The number appears from 10 downloads on and is refreshed once a day.
 
+## Arabic version
+
+Every page also exists in Arabic under [cobramods.com/ar](https://cobramods.com/ar/). Until you switch it on, it is a hidden preview: no links lead to it and search engines don't list it.
+
+**Switch it on:** in the admin panel, open **Site**, **Settings**, turn on **Show the Arabic version** and save. Visitors then get a language link in the menu.
+
+**Change a translation:** all Arabic texts are in `src/translations/ar.json`, each next to its English text. Only change the Arabic part, after the colon.
+
+**New texts:** when you add a mod or change an English text, that text shows in English on the Arabic pages until it has a translation. Nothing breaks. The build log on GitHub lists what is missing after `Not translated yet`.
+
 ## The weekly check
 
 Every Wednesday, GitHub checks the live site by itself: the pages, the 3D models, the PDF and whether the Discord invite still works. If something is broken, the **Weekly site check** in the **Actions** tab fails and GitHub emails you. Open it to read what is wrong. It can't check downloads on ModsFire, because that site blocks automatic visitors.
@@ -386,6 +397,6 @@ You can run it at any time: open **Actions**, **Weekly site check** and click **
 
 The 3D viewer is Google's `model-viewer`, under the Apache License 2.0.
 
-The fonts are free under the SIL Open Font License: Hubot Sans and Mona Sans by GitHub, and Hanken Grotesk by Alfredo Marco Pradil. Headings use a trimmed copy of Hubot Sans to save data, with a plain "I" and "0" from Mona Sans. Both licenses are in `src/assets/fonts/`.
+The fonts are free under the SIL Open Font License: Hubot Sans and Mona Sans by GitHub, Hanken Grotesk by Alfredo Marco Pradil, Alexandria by Mohamed Gaber, and IBM Plex Sans Arabic by IBM. Headings use a trimmed copy of Hubot Sans to save data, with a plain "I" and "0" from Mona Sans. Both licenses are in `src/assets/fonts/`.
 
 Cobra Mods is an unofficial fan project. It is not affiliated with any game developer or car manufacturer.

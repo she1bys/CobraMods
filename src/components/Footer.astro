@@ -1,6 +1,9 @@
 ---
 import Brand from './Brand.astro';
 import { linkLabels, links, site } from '../config';
+import { useLang } from '../lib/lang';
+
+const { t, to } = useLang(Astro.url);
 
 const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter((k) => links[k]);
 ---
@@ -8,20 +11,19 @@ const external = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter
 <footer class="carbon quiet">
   <div class="top">
     <Brand />
-    <nav aria-label="Footer">
-      <a class="draw" href="/">Home</a>
-      <a class="draw" href="/mods/">Mods</a>
-      <a class="draw" href="/whats-new/">What’s New</a>
-      <a class="draw" href="/install-guide/">Install Guide</a>
-      <a class="draw" href="/about/">About</a>
-      {external.map((k) => <a class="draw" href={links[k]} target="_blank" rel="noopener">{linkLabels[k]}<span class="sr"> (opens in a new tab)</span></a>)}
+    <nav aria-label={t('Footer')}>
+      <a class="draw" href={to('/')}>{t('Home')}</a>
+      <a class="draw" href={to('/mods/')}>{t('Mods')}</a>
+      <a class="draw" href={to('/whats-new/')}>{t('What’s New')}</a>
+      <a class="draw" href={to('/install-guide/')}>{t('Install Guide')}</a>
+      <a class="draw" href={to('/about/')}>{t('About')}</a>
+      {external.map((k) => <a class="draw" href={links[k]} target="_blank" rel="noopener">{t(linkLabels[k])}<span class="sr"> {t('(opens in a new tab)')}</span></a>)}
     </nav>
   </div>
   <div class="bottom">
     <p>&copy; {new Date().getFullYear()} {site.name}</p>
     <p>
-      {site.name} is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by any game
-      developer or car manufacturer. All trademarks belong to their owners.
+      {t('Cobra Mods is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by any game developer or car manufacturer. All trademarks belong to their owners.')}
     </p>
   </div>
 </footer>

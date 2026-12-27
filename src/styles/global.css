@@ -32,6 +32,28 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Arabic. Browsers only fetch these two when a page has Arabic letters. */
+@font-face {
+  font-family: 'Alexandria';
+  src: url('@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+  unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFC;
+}
 /* Widened Arial, so text barely moves when the real display font arrives. */
 @font-face {
   font-family: 'Display Fallback';
@@ -58,6 +80,11 @@
   --display: 'Cobra Display', 'Display Fallback', Arial, sans-serif;
   --body: 'Hanken Grotesk', Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+/* Arabic letters are joined, so they get no letter spacing, and they need more room above and below. */
+[lang='ar'] {
+  --display: 'Cobra Display', 'Alexandria', Tahoma, sans-serif;
+  --body: 'Hanken Grotesk', 'Plex Arabic', Tahoma, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -147,9 +174,15 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
   .zoom:active .frame img, a.frame:active img { transform: scale(1.03); transition-duration: 0.5s; }
 }
 
+[lang='ar'] body { line-height: 1.8; }
+[lang='ar'] :is(h1, h2, h3):not(.badge-name) { letter-spacing: 0; line-height: 1.4; font-weight: 600; }
+[dir='rtl'] .facts { clip-path: inset(0 13px 0 0); }
+/* Folder paths and code always run from left to right */
+code { direction: ltr; unicode-bidi: isolate; }
+
 /* Small facts separated by thin rules */
-.facts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-left: -13px; clip-path: inset(0 0 0 13px); color: var(--muted); font-size: 15px; line-height: 1.4; }
-.facts li { padding: 0 12px; border-left: 1px solid var(--line-strong); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-inline-start: -13px; clip-path: inset(0 0 0 13px); color: var(--muted); font-size: 15px; line-height: 1.4; }
+.facts li { padding: 0 12px; border-inline-start: 1px solid var(--line-strong); }
 
 /* Long-form text written in Markdown */
 .prose { max-width: 64ch; }
@@ -159,7 +192,7 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); }
 .prose > :first-child { margin-top: 0; }
 .prose a, .inline-link { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .prose a:hover, .inline-link:hover { text-decoration-thickness: 2px; }
-.prose ul, .prose ol { padding-left: 1.2em; }
+.prose ul, .prose ol { padding-inline-start: 1.2em; }
 .prose li + li { margin-top: 0.4em; }
 .prose li::marker { color: var(--muted); }
 .prose img { width: 100%; }
@@ -187,7 +220,7 @@ code { font: 500 0.92em/1.5 ui-monospace, 'SF Mono', Consolas, monospace; backgr
 }
 .carbon.quiet { background: linear-gradient(rgb(8 9 8 / 0.15), rgb(8 9 8 / 0.6)), url('../assets/textures/carbon.png') 0 0 / 20px 20px, #080908; }
 
-.skip { position: absolute; left: var(--gutter); top: -100px; z-index: 20; }
+.skip { position: absolute; inset-inline-start: var(--gutter); top: -100px; z-index: 20; }
 .skip:focus { top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

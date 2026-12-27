@@ -1,14 +1,16 @@
 ---
 import { getImage, Picture } from 'astro:assets';
+import { useLang } from '../lib/lang';
 import type { Mod } from '../lib/mods';
 
 interface Props { mod: Mod }
 const { mod } = Astro.props;
+const { ar, t } = useLang(Astro.url);
 const items = await Promise.all(
   mod.data.gallery!.map(async ({ image, alt }, i) => ({
     image,
     caption: alt,
-    alt: alt ?? `${mod.data.title}, picture ${i + 1}`,
+    alt: alt ?? t('{title}, picture {n}', { title: mod.data.title, n: i + 1 }),
     full: await getImage({ src: image, format: 'webp', quality: 84, width: Math.min(image.width, 2400) }),
   })),
 );
@@ -21,20 +23,21 @@ const rows = (n: number): number[] => (n <= 0 ? [] : n <= 4 ? [n] : n % 4 === 0 
 const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
 ---
 
-<div class="gallery" data-gallery>
+{/* Pictures always run from left to right, so swiping and the arrow keys work the same in every language. */}
+<div class="gallery" dir="ltr" data-gallery>
   {items.map((item, i) => (
-    <a class="frame rise" style={`--d:${i % 4};--span:${i < lead ? 4 : spans[i - lead]}`} href={item.full.src} aria-label={`Open picture ${i + 1} of ${total}: ${item.alt}`}>
+    <a class="frame rise" style={`--d:${i % 4};--span:${i < lead ? 4 : spans[i - lead]}`} href={item.full.src} aria-label={`${t('Open picture {n} of {total}', { n: i + 1, total })}: ${item.alt}`}>
       <Picture src={item.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 800, 1280, 1600, 1920].filter((w) => w <= item.image.width)} sizes={`(max-width: 767px) 86vw, ${i === 0 && lead ? 62 : i < lead ? 31 : (spans[i - lead] / 12) * 92}vw`} alt="" loading="lazy" />
     </a>
   ))}
 </div>
 
-<dialog class="lightbox" aria-label={`${mod.data.title} pictures`}>
+<dialog class="lightbox" dir="ltr" aria-label={t('{title} pictures', { title: mod.data.title })}>
   <div class="track" tabindex="-1">
     {items.map((item) => (
       <figure>
         <img data-src={item.full.src} width={item.full.attributes.width} height={item.full.attributes.height} alt={item.alt} decoding="async" />
-        {item.caption && <figcaption aria-hidden="true">{item.caption}</figcaption>}
+        {item.caption && <figcaption aria-hidden="true" dir={ar ? 'rtl' : undefined}>{item.caption}</figcaption>}
       </figure>
     ))}
   </div>
@@ -43,11 +46,11 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     <div class="controls">
       {total > 1 && (
         <Fragment>
-          <button type="button" data-prev aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
-          <button type="button" data-next aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+          <button type="button" data-prev aria-label={t('Previous picture')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+          <button type="button" data-next aria-label={t('Next picture')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
         </Fragment>
       )}
-      <button type="button" data-close aria-label="Close pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+      <button type="button" data-close aria-label={t('Close pictures')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
     </div>
   </div>
 </dialog>

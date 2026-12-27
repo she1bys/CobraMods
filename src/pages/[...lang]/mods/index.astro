@@ -1,51 +1,55 @@
 ---
-import Base from '../../layouts/Base.astro';
-import DiscordBand from '../../components/DiscordBand.astro';
-import ModGrid from '../../components/ModGrid.astro';
-import PageHead from '../../components/PageHead.astro';
-import { getMods, uniqueValues } from '../../lib/mods';
+import Base from '../../../layouts/Base.astro';
+import DiscordBand from '../../../components/DiscordBand.astro';
+import ModGrid from '../../../components/ModGrid.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { languages, useLang } from '../../../lib/lang';
+import { getMods, uniqueValues } from '../../../lib/mods';
 
-const mods = await getMods();
+export const getStaticPaths = () => languages;
+
+const { t, lang } = useLang(Astro.url);
+const mods = await getMods(lang);
 const games = uniqueValues(mods, 'game');
 const categories = uniqueValues(mods, 'category');
 // With only a few mods, everything fits on one screen and filters would just be in the way.
 const filters = mods.length >= 5;
-const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
+const count = t('{n} mods', { n: mods.length });
 ---
 
-<Base title="All mods | Cobra Mods" description="Browse every Cobra Mods release. Search by name and filter by game or category.">
-  <PageHead title="Mods" text={mods.length ? undefined : 'Nothing is published yet. New mods will appear here.'} />
+<Base title={t('All mods | Cobra Mods')} description={t('Browse every Cobra Mods release. Search by name and filter by game or category.')}>
+  <PageHead title={t('Mods')} text={mods.length ? undefined : t('Nothing is published yet. New mods will appear here.')} />
   {mods.length > 0 && (
     <div class="wrap">
       {filters && (<Fragment>
-        <form class="filters" role="search" aria-label="Find a mod">
+        <form class="filters" role="search" aria-label={t('Find a mod')} data-some={t('{shown} of {n} mods')}>
           <div class="search">
-            <label for="q">Search</label>
-            <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Name or keyword" />
+            <label for="q">{t('Search')}</label>
+            <input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder={t('Name or keyword')} />
           </div>
           <div>
-            <label for="game">Game</label>
-            <select id="game" name="game"><option value="">All games</option>{games.map((g) => <option>{g}</option>)}</select>
+            <label for="game">{t('Game')}</label>
+            <select id="game" name="game"><option value="">{t('All games')}</option>{games.map((g) => <option>{g}</option>)}</select>
           </div>
           <div>
-            <label for="category">Category</label>
-            <select id="category" name="category"><option value="">All categories</option>{categories.map((c) => <option>{c}</option>)}</select>
+            <label for="category">{t('Category')}</label>
+            <select id="category" name="category"><option value="">{t('All categories')}</option>{categories.map((c) => <option>{c}</option>)}</select>
           </div>
           <div>
-            <label for="sort">Sort by</label>
-            <select id="sort" name="sort"><option value="">Newest</option><option value="name">Name</option></select>
+            <label for="sort">{t('Sort by')}</label>
+            <select id="sort" name="sort"><option value="">{t('Newest')}</option><option value="name">{t('Name')}</option></select>
           </div>
         </form>
         <div class="status">
           <p class="muted" aria-live="polite" data-count>{count}</p>
-          <button class="text-link clear" type="button" data-clear hidden>Clear filters</button>
+          <button class="text-link clear" type="button" data-clear hidden>{t('Clear filters')}</button>
         </div>
       </Fragment>)}
       <ModGrid mods={mods} eager />
       {filters && (
         <div class="none" data-none hidden>
-          <h2>No mods match</h2>
-          <p class="lead">Try a different word, or clear the filters to see everything.</p>
+          <h2>{t('No mods match')}</h2>
+          <p class="lead">{t('Try a different word, or clear the filters to see everything.')}</p>
         </div>
       )}
     </div>
@@ -60,6 +64,7 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
   if (form && grid) {
     const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
     const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const all = count.textContent;
     const none = document.querySelector<HTMLElement>('[data-none]')!;
     const clear = document.querySelector<HTMLElement>('[data-clear]')!;
     const fields = ['q', 'game', 'category', 'sort'].map((n) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement);
@@ -80,8 +85,7 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
       grid.replaceChildren(...shown);
       const changed = before.length !== shown.length || before.some((c, i) => c !== shown[i]);
       if (changed && !calm.matches) grid.animate([{ opacity: 0.2, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)' });
-      const total = cards.length === 1 ? '1 mod' : `${cards.length} mods`;
-      count.textContent = shown.length === cards.length ? total : `${shown.length} of ${total}`;
+      count.textContent = shown.length === cards.length ? all : form.dataset.some!.replace('{shown}', String(shown.length)).replace('{n}', String(cards.length));
       none.hidden = shown.length > 0;
       clear.hidden = fields.every((f) => !f.value.trim());
     };
@@ -124,14 +128,15 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
 <style>
   .wrap { padding: 0 var(--gutter); }
   .filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; border: solid var(--line-strong); border-width: 1px 0; }
-  .filters > div { position: relative; border-left: 1px solid var(--line); min-width: 0; }
+  .filters > div { position: relative; border-inline-start: 1px solid var(--line); min-width: 0; }
   .filters > div:first-child { border: 0; }
   .filters > div:focus-within { box-shadow: inset 0 -2px var(--accent); }
-  label { position: absolute; top: 13px; left: 20px; color: var(--muted); font-size: 14px; line-height: 1.4; pointer-events: none; }
-  .search label { left: 0; }
+  label { position: absolute; top: 13px; inset-inline-start: 20px; color: var(--muted); font-size: 14px; line-height: 1.4; pointer-events: none; }
+  .search label { inset-inline-start: 0; }
   input, select { width: 100%; height: 76px; padding: 32px 20px 10px; border: 0; border-radius: 0; background: transparent; font: 600 17px/1.4 var(--display); font-stretch: 112%; appearance: none; text-overflow: ellipsis; }
-  .search input { padding-left: 0; }
-  select { padding-right: 36px; cursor: pointer; background: no-repeat right 18px bottom 22px / 11px 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7' fill='none' stroke='%239a9f99' stroke-width='1.5'%3E%3Cpath d='m1 1 4.500 4.500L10 1'/%3E%3C/svg%3E"); }
+  .search input { padding-inline-start: 0; }
+  select { padding-inline-end: 36px; cursor: pointer; background: no-repeat right 18px bottom 22px / 11px 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7' fill='none' stroke='%239a9f99' stroke-width='1.5'%3E%3Cpath d='m1 1 4.500 4.500L10 1'/%3E%3C/svg%3E"); }
+  :global([dir='rtl']) select { background-position-x: left 18px; }
   option { background: var(--surface); color: var(--text); font-family: var(--body); }
   input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
   input:focus-visible, select:focus-visible { outline-offset: -2px; }
@@ -141,23 +146,23 @@ const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
   .none p { margin-top: 14px; }
   @media (max-width: 1099px) {
     .filters { grid-template-columns: 1fr 1fr 1.25fr 0.9fr; }
-    input, select { padding-left: 14px; font-stretch: 100%; }
-    label { left: 14px; }
-    select { padding-right: 26px; background-position-x: right 8px; }
+    input, select { padding-inline-start: 14px; font-stretch: 100%; }
+    label { inset-inline-start: 14px; }
+    select { padding-inline-end: 26px; background-position-x: right 8px; }
   }
   @media (max-width: 767px) {
     .filters { grid-template-columns: 1fr 1fr; }
     .filters > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
-    .filters > div:nth-child(2) { border-left: 0; }
-    .filters > div:nth-child(2) label { left: 0; }
-    .filters > div:nth-child(2) select { padding-left: 0; }
-    .filters > div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
-    .filters > div:last-child label { left: 0; }
-    .filters > div:last-child select { padding-left: 0; }
-    label { top: 9px; left: 16px; }
+    .filters > div:nth-child(2) { border-inline-start: 0; }
+    .filters > div:nth-child(2) label { inset-inline-start: 0; }
+    .filters > div:nth-child(2) select { padding-inline-start: 0; }
+    .filters > div:last-child { grid-column: 1 / -1; border-inline-start: 0; border-top: 1px solid var(--line); }
+    .filters > div:last-child label { inset-inline-start: 0; }
+    .filters > div:last-child select { padding-inline-start: 0; }
+    label { top: 9px; inset-inline-start: 16px; }
     input, select { height: 66px; padding: 28px 16px 8px; }
-    select { padding-right: 24px; background-position: right 4px bottom 19px; }
+    select { padding-inline-end: 24px; background-position: right 4px bottom 19px; }
     .filters > div:nth-child(2) select { background-position-x: right 14px; }
   }
-  @media (max-width: 359px) { select { font-size: 16px; letter-spacing: -0.04em; padding-left: 10px; padding-right: 20px; } label { left: 10px; } }
+  @media (max-width: 359px) { select { font-size: 16px; letter-spacing: -0.04em; padding-inline-start: 10px; padding-inline-end: 20px; } label { inset-inline-start: 10px; } }
 </style>

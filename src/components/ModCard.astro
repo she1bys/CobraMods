@@ -1,9 +1,11 @@
 ---
 import Cover from './Cover.astro';
+import { useLang } from '../lib/lang';
 import { isoDate, modUrl, type Mod } from '../lib/mods';
 
 interface Props { mod: Mod; eager?: boolean }
 const { mod, eager } = Astro.props;
+const { t, to } = useLang(Astro.url);
 const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---
 
@@ -16,11 +18,11 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
   data-search={[title, tagline, game, category].join(' ').toLowerCase()}
 >
   <div class="frame"><Cover mod={mod} sizes="(max-width: 767px) 100vw, 60vw" decorative eager={eager} /></div>
-  <h2 class="badge-name"><a href={modUrl(mod)}>{title}</a></h2>
+  <h2 class="badge-name"><a href={to(modUrl(mod))}>{title}</a></h2>
   <p>{tagline}</p>
   <ul class="facts">
-    {draft && <li>Draft</li>}
-    <li>{category}</li><li>{game}</li><li>Version {version}</li>{model && <li>3D view</li>}
+    {draft && <li>{t('Draft')}</li>}
+    <li>{category}</li><li>{game}</li><li>{t('Version {version}', { version })}</li>{model && <li>{t('3D view')}</li>}
   </ul>
 </li>
 

@@ -1,9 +1,14 @@
 ---
 import { statSync } from 'node:fs';
-import Base from '../layouts/Base.astro';
-import CopyButton from '../components/CopyButton.astro';
-import DiscordBand from '../components/DiscordBand.astro';
-import PageHead from '../components/PageHead.astro';
+import Base from '../../layouts/Base.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import DiscordBand from '../../components/DiscordBand.astro';
+import PageHead from '../../components/PageHead.astro';
+import { languages, useLang } from '../../lib/lang';
+
+export const getStaticPaths = () => languages;
+
+const { t } = useLang(Astro.url);
 
 // The printable version lives in public/. It is a separate file, so update it when the steps here change.
 const pdf = '/cobra-mods-installation-guide.pdf';
@@ -48,49 +53,49 @@ const sources = [
 ];
 ---
 
-<Base title="How to install BeamNG.drive mods | Cobra Mods" description="Install a BeamNG.drive mod step by step, find the mods folder, and fix common problems such as missing textures and crashes.">
-  <PageHead title="Install guide" text="How to install a downloaded mod in BeamNG.drive, and what to try when something goes wrong.">
-    <p class="pdf"><a class="btn" href={pdf} target="_blank" rel="noopener">View as PDF<span class="sr"> (opens in a new tab)</span></a><span class="muted">4 pages to print or share, {pdfSize}</span></p>
+<Base title={t('How to install BeamNG.drive mods | Cobra Mods')} description={t('Install a BeamNG.drive mod step by step, find the mods folder, and fix common problems such as missing textures and crashes.')}>
+  <PageHead title={t('Install guide')} text={t('How to install a downloaded mod in BeamNG.drive, and what to try when something goes wrong.')}>
+    <p class="pdf"><a class="btn" href={pdf} target="_blank" rel="noopener">{t('View as PDF')}<span class="sr"> {t('(opens in a new tab)')}</span></a><span class="muted">{t('4 pages to print or share, {size}', { size: pdfSize })}</span></p>
   </PageHead>
 
   <div class="guide">
     <section>
-      <h2>Install a mod</h2>
+      <h2>{t('Install a mod')}</h2>
       <ol class="steps">
-        <li class="rise"><h3>Download the ZIP file</h3><p>Keep it as it is. The game reads mods straight from the ZIP, so do not extract it.</p></li>
-        <li class="rise"><h3>Open your user folder</h3><p>In the BeamNG.drive launcher, choose <strong>Manage User Folder</strong>, then <strong>Open in Explorer</strong>. Mods go here, never in the folder where the game is installed.</p></li>
-        <li class="rise"><h3>Find the mods folder</h3><p>Open the folder named <code>mods</code> inside the current version’s folder. If it isn’t there, create it.</p></li>
-        <li class="rise"><h3>Move the ZIP into it</h3><p>Drag the ZIP file into <code>mods</code>.</p></li>
-        <li class="rise"><h3>Start the game</h3><p>Open the <strong>Mods Manager</strong> and check that the mod is listed and enabled. You can also turn mods on and off there.</p></li>
+        <li class="rise"><h3>{t('Download the ZIP file')}</h3><p>{t('Keep it as it is. The game reads mods straight from the ZIP, so do not extract it.')}</p></li>
+        <li class="rise"><h3>{t('Open your user folder')}</h3><p set:html={t('In the BeamNG.drive launcher, choose <strong>Manage User Folder</strong>, then <strong>Open in Explorer</strong>. Mods go here, never in the folder where the game is installed.')} /></li>
+        <li class="rise"><h3>{t('Find the mods folder')}</h3><p set:html={t('Open the folder named <code>mods</code> inside the current version’s folder. If it isn’t there, create it.')} /></li>
+        <li class="rise"><h3>{t('Move the ZIP into it')}</h3><p set:html={t('Drag the ZIP file into <code>mods</code>.')} /></li>
+        <li class="rise"><h3>{t('Start the game')}</h3><p set:html={t('Open the <strong>Mods Manager</strong> and check that the mod is listed and enabled. You can also turn mods on and off there.')} /></li>
       </ol>
     </section>
 
     <aside class="rise" style="--d:2">
-      <h2>Where the folder is</h2>
-      <p>If you haven’t moved your user folder, mods go here:</p>
+      <h2>{t('Where the folder is')}</h2>
+      <p>{t('If you haven’t moved your user folder, mods go here:')}</p>
       <dl>
         <div><dt>Windows</dt><dd><code>%LocalAppData%<wbr />\BeamNG<wbr />\BeamNG.drive<wbr />\current\mods</code><CopyButton text={'%LocalAppData%\\BeamNG\\BeamNG.drive\\current\\mods'} /></dd></div>
         <div><dt>Linux</dt><dd><code>~/.local/share<wbr />/BeamNG<wbr />/BeamNG.drive<wbr />/current/mods</code><CopyButton text="~/.local/share/BeamNG/BeamNG.drive/current/mods" /></dd></div>
       </dl>
-      <p>On Windows you can paste that path into the File Explorer address bar.</p>
-      <h2>Stay safe</h2>
-      <p>A BeamNG.drive mod is a ZIP file. Be careful with any “mod” that comes as an EXE.</p>
+      <p>{t('On Windows you can paste that path into the File Explorer address bar.')}</p>
+      <h2>{t('Stay safe')}</h2>
+      <p>{t('A BeamNG.drive mod is a ZIP file. Be careful with any “mod” that comes as an EXE.')}</p>
     </aside>
   </div>
 
   <section class="section">
-    <h2 class="rise">Common fixes</h2>
+    <h2 class="rise">{t('Common fixes')}</h2>
     <div class="fixes">
       {fixes.map((f) => (
         <details id={f.id}>
-          <summary><h3>{f.title}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
-          <ul>{f.steps.map((s) => <li>{s}</li>)}</ul>
+          <summary><h3>{t(f.title)}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+          <ul>{f.steps.map((s) => <li>{t(s)}</li>)}</ul>
         </details>
       ))}
     </div>
     <p class="muted sources">
-      Checked on 27 December 2026 against the official BeamNG documentation:{' '}
-      {sources.map(([label, path], i) => <Fragment>{i > 0 && ', '}<a class="inline-link" href={docs + path}>{label}</a></Fragment>)}.
+      {t('Checked on 27 December 2026 against the official BeamNG documentation:')}{' '}
+      {sources.map(([label, path], i) => <Fragment>{i > 0 && t(', ')}<a class="inline-link" href={docs + path}>{t(label)}</a></Fragment>)}.
     </p>
   </section>
 
@@ -119,9 +124,9 @@ const sources = [
   .guide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px clamp(40px, 7vw, 120px); padding: 0 var(--gutter); align-items: start; }
   .guide h2 { font-size: clamp(24px, 2.2vw, 32px); }
   .steps { counter-reset: step; margin-top: 28px; }
-  .steps li { counter-increment: step; position: relative; padding: 24px 0 26px clamp(56px, 6vw, 88px); border-top: 1px solid var(--line); }
+  .steps li { counter-increment: step; position: relative; padding-block: 24px 26px; padding-inline: clamp(56px, 6vw, 88px) 0; border-top: 1px solid var(--line); }
   .steps li:first-child { border-color: var(--line-strong); }
-  .steps li::before { content: counter(step); position: absolute; left: 0; top: 20px; font: 700 clamp(28px, 3vw, 40px)/1 var(--display); font-stretch: 125%; }
+  .steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 20px; font: 700 clamp(28px, 3vw, 40px)/1 var(--display); font-stretch: 125%; }
   .steps p { margin-top: 8px; color: var(--soft); max-width: 56ch; }
   aside p { margin-top: 16px; color: var(--soft); }
   aside h2:not(:first-child) { margin-top: 56px; }
@@ -137,14 +142,14 @@ const sources = [
   .fixes summary svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.5; transition: transform 0.4s var(--ease); }
   .fixes details[open] summary svg { transform: rotate(45deg); }
   @media (hover: hover) { .fixes summary:hover { color: var(--accent); } }
-  .fixes ul { padding: 4px 48px 32px 18px; color: var(--soft); max-width: 66ch; }
+  .fixes ul { padding-block: 4px 32px; padding-inline: 18px 48px; color: var(--soft); max-width: 66ch; }
   .fixes li + li { margin-top: 8px; }
   .fixes li::marker { color: var(--muted); }
   .sources { padding-top: 24px; border-top: 1px solid var(--line-strong); font-size: 15px; max-width: none; }
   @media (max-width: 767px) {
     .guide { grid-template-columns: minmax(0, 1fr); }
     .fixes summary { min-height: 68px; }
-    .fixes ul { padding-right: 0; }
+    .fixes ul { padding-inline-end: 0; }
   }
   @media print { .fixes details::details-content { content-visibility: visible; block-size: auto; } }
 </style>

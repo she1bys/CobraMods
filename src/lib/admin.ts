@@ -133,6 +133,15 @@ export const config: CmsConfig = {
           })) as Field[],
         },
         {
+          name: 'settings',
+          label: 'Settings',
+          file: 'src/settings.json',
+          format: 'json',
+          fields: [
+            { name: 'arabic', label: 'Show the Arabic version', widget: 'boolean', default: false, required: false, hint: 'Look at the hidden preview first: [cobramods.com/ar](https://cobramods.com/ar/). When this is on, visitors get a language link in the menu and search engines list the Arabic pages.' },
+          ],
+        },
+        {
           name: 'coming',
           label: 'Coming next',
           file: 'src/coming.json',

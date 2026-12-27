@@ -24,7 +24,7 @@ async function get(url) {
   problems.push(`${url} ${last}`);
 }
 
-const pages = ['/', '/mods/', '/whats-new/', '/install-guide/', '/about/', '/admin/', '/cobra-mods-installation-guide.pdf', '/sitemap-index.xml'];
+const pages = ['/', '/mods/', '/whats-new/', '/ar/', '/install-guide/', '/about/', '/admin/', '/cobra-mods-installation-guide.pdf', '/sitemap-index.xml'];
 for (const p of pages) await get(SITE + p);
 
 const mods = await (await get(`${SITE}/mods.json`))?.json();

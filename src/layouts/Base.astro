@@ -5,6 +5,9 @@ import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-lat
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../config';
+import { arabicIsPublic, useLang } from '../lib/lang';
+import alexandria from '@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2?url';
+import plex from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -16,16 +19,24 @@ interface Props {
   crumbs?: { name: string; path: string }[];
   /** The page starts with a full-bleed image that sits behind the header. */
   overlay?: boolean;
+  /** The page only exists in English. */
+  english?: boolean;
 }
+const { ar, lang, t, to } = useLang(Astro.url);
 const {
   title,
-  description = site.description,
+  description = t(site.description),
   image = { src: '/og-default.jpg', width: 1200, height: 630, alt: `${site.name} logo` },
   type = 'website',
-  noindex = false,
+  noindex: hidden = false,
   crumbs,
   overlay = false,
+  english = false,
 } = Astro.props;
+const noindex = hidden || (ar && !arabicIsPublic);
+// The same page in both languages, for search engines.
+const bare = Astro.url.pathname.replace(/^\/ar(?=\/)/, '');
+const both = arabicIsPublic && !hidden && !english;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const abs = (path: string) => new URL(path, Astro.site).href;
 const facts = [
@@ -35,26 +46,27 @@ const facts = [
   },
   crumbs && {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+    itemListElement: [{ name: t('Home'), path: to('/') }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
   },
 ].filter(Boolean);
 const ogImage = new URL(image.src, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={ar ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {both && [['en', bare], ['ar', `/ar${bare}`], ['x-default', bare]].map(([code, path]) => <link rel="alternate" hreflang={code} href={abs(path)} />)}
     <meta name="theme-color" content="#0a0b0a" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {[display, hanken].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {(ar ? [display, alexandria, plex] : [display, hanken]).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
@@ -68,7 +80,7 @@ const ogImage = new URL(image.src, Astro.site).href;
     <script is:inline>
       document.documentElement.classList.add('js');
       try {
-        if (location.pathname === '/' || !sessionStorage.getItem('intro')) document.documentElement.classList.add('intro');
+        if (/^\/(ar\/)?$/.test(location.pathname) || !sessionStorage.getItem('intro')) document.documentElement.classList.add('intro');
         sessionStorage.setItem('intro', '1');
       } catch {}
     </script>
@@ -77,8 +89,8 @@ const ogImage = new URL(image.src, Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip btn light" href="#main">Skip to content</a>
-    <Header overlay={overlay} />
+    <a class="skip btn light" href="#main">{t('Skip to content')}</a>
+    <Header overlay={overlay} english={english || hidden} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
     <script>

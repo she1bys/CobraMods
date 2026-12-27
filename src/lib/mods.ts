@@ -1,18 +1,19 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { inArabic, type Lang } from './lang';
 
 export type Mod = CollectionEntry<'mods'>;
 
 const MIN_COVER_WIDTH = 1200;
 
 /** Every visible mod, newest first. Drafts only show while running `npm run dev`. */
-export async function getMods(): Promise<Mod[]> {
+export async function getMods(lang: Lang = 'en'): Promise<Mod[]> {
   const mods = (await getCollection('mods', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
     (a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime() || a.data.title.localeCompare(b.data.title),
   );
   checkCovers(mods);
   matchSpelling(mods, 'game');
   matchSpelling(mods, 'category');
-  return mods;
+  return lang === 'ar' ? mods.map(inArabic) : mods;
 }
 
 /** The newest mod marked `featured: true`, or simply the newest mod. */
@@ -56,14 +57,14 @@ export const shareImage = (mod: Mod) =>
 
 export const modUrl = (mod: Mod) => `/mods/${mod.id}/`;
 
-export const coverAlt = ({ data }: Mod) =>
-  data.coverAlt ?? `${data.title}, a ${data.category.toLowerCase()} mod for ${data.game}`;
+export const coverAlt = ({ data }: Mod, t?: (text: string, values: Record<string, string>) => string) => {
+  if (data.coverAlt) return data.coverAlt;
+  const values = { title: data.title, category: data.category.toLowerCase(), game: data.game };
+  return t ? t('{title}, a {category} mod for {game}', values) : `${values.title}, a ${values.category} mod for ${values.game}`;
+};
 
 export const uniqueValues = (mods: Mod[], key: 'game' | 'category') =>
   [...new Set(mods.map((m) => m.data[key]))].sort((a, b) => a.localeCompare(b));
-
-export const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 

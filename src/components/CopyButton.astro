@@ -1,9 +1,12 @@
 ---
+import { useLang } from '../lib/lang';
+
 interface Props { text: string; label?: string; class?: string }
 const { text, label = 'Copy', class: className } = Astro.props;
+const { t } = useLang(Astro.url);
 ---
 
-<button class:list={['copy', className]} type="button" data-copy={text} hidden><span aria-live="polite">{label}</span></button>
+<button class:list={['copy', className]} type="button" data-copy={text} data-done={t('Copied')} data-failed={t('Could not copy')} hidden><span aria-live="polite">{t(label)}</span></button>
 
 <script>
   if (navigator.clipboard) {
@@ -15,9 +18,9 @@ const { text, label = 'Copy', class: className } = Astro.props;
       b.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(b.dataset.copy!);
-          words.textContent = 'Copied';
+          words.textContent = b.dataset.done!;
         } catch {
-          words.textContent = 'Could not copy';
+          words.textContent = b.dataset.failed!;
         }
         clearTimeout(timer);
         timer = window.setTimeout(() => (words.textContent = label), 2200);

@@ -1,6 +1,9 @@
 ---
 import { links } from '../config';
 import DiscordLink from './DiscordLink.astro';
+import { useLang } from '../lib/lang';
+
+const { t } = useLang(Astro.url);
 interface Props { title?: string; text?: string }
 const {
   title = 'Join Cobra Mods on Discord',
@@ -10,8 +13,8 @@ const {
 
 {links.discord && (
   <section data-light>
-    <div><h2 class="rise">{title}</h2><p class="rise" style="--d:1">{text}</p></div>
-    <div class="rise" style="--d:2"><DiscordLink class="light">Join the Discord</DiscordLink></div>
+    <div><h2 class="rise">{t(title)}</h2><p class="rise" style="--d:1">{t(text)}</p></div>
+    <div class="rise" style="--d:2"><DiscordLink class="light">{t('Join the Discord')}</DiscordLink></div>
   </section>
 )}
 
@@ -22,6 +25,7 @@ const {
   section::before, section::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url('../assets/textures/scales.svg') 100% 50% / 216px 180px; }
   section::before { opacity: 0.5; -webkit-mask: linear-gradient(100deg, rgb(0 0 0 / 0.1) 25%, #000 82%); mask: linear-gradient(100deg, rgb(0 0 0 / 0.1) 25%, #000 82%); }
   section::after { --light-x: inherit; --light-y: inherit; opacity: 0.85; -webkit-mask: radial-gradient(300px 260px at var(--light-x) var(--light-y), #000, transparent); mask: radial-gradient(300px 260px at var(--light-x) var(--light-y), #000, transparent); }
+  :global([dir='rtl']) section::before { -webkit-mask-image: linear-gradient(260deg, rgb(0 0 0 / 0.1) 25%, #000 82%); mask-image: linear-gradient(260deg, rgb(0 0 0 / 0.1) 25%, #000 82%); }
   p { margin-top: 16px; max-width: 46ch; color: #d5ddd4; }
   section > div:last-child { flex: none; }
   section :global(.btn) { width: 100%; }

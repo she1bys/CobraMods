@@ -3,12 +3,14 @@ import { Image } from 'astro:assets';
 import eye from '../assets/brand/logo-eye.png?inline';
 import head from '../assets/brand/logo-head.webp';
 import { site } from '../config';
+import { useLang } from '../lib/lang';
 
 interface Props { eager?: boolean }
 const { eager } = Astro.props;
+const { t, to } = useLang(Astro.url);
 ---
 
-<a class="brand" href="/" aria-label={`${site.name}, home`}>
+<a class="brand" dir="ltr" href={to('/')} aria-label={t('{name}, home', { name: site.name })}>
   <span class="mark">
     <span class="sweep"><Image src={head} alt="" height={56} densities={[1, 2, 3]} loading={eager ? 'eager' : 'lazy'} /></span>
     <img class="eye pulse" src={eye} alt="" width="65" height="41" />

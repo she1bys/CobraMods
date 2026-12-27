@@ -1,7 +1,9 @@
 ---
 import { links } from '../config';
+import { useLang } from '../lib/lang';
 interface Props { class?: string }
 const { class: className } = Astro.props;
+const { t } = useLang(Astro.url);
 ---
 
-{links.discord && <a class:list={['btn', className]} href={links.discord} target="_blank" rel="noopener"><slot /><span class="sr"> (opens in a new tab)</span></a>}
+{links.discord && <a class:list={['btn', className]} href={links.discord} target="_blank" rel="noopener"><slot /><span class="sr"> {t('(opens in a new tab)')}</span></a>}

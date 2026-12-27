@@ -2,21 +2,23 @@
 import { links } from '../config';
 import CopyButton from './CopyButton.astro';
 import DiscordLink from './DiscordLink.astro';
+import { useLang } from '../lib/lang';
 
 // Opens when somebody presses Download, because that is when they need to know what comes next.
 interface Props { title: string; steps: string[]; outside: boolean; isBeam: boolean }
 const { title, steps, outside, isBeam } = Astro.props;
+const { t, to } = useLang(Astro.url);
 ---
 
 <dialog class="after" aria-labelledby="after-title" data-after>
-  <button class="close" type="button" aria-label="Close" data-after-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
-  <h2 id="after-title">What’s next</h2>
-  <p class="soft">{outside ? `The download page for ${title} opened in a new tab.` : `${title} is downloading.`} When you have the file:</p>
+  <button class="close" type="button" aria-label={t('Close')} data-after-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+  <h2 id="after-title">{t('What’s next')}</h2>
+  <p class="soft">{outside ? t('The download page for {title} opened in a new tab.', { title }) : t('{title} is downloading.', { title })} {t('When you have the file:')}</p>
   <ol>{steps.map((s) => <li>{s}</li>)}</ol>
   {isBeam && <CopyButton text={'%LocalAppData%\\BeamNG\\BeamNG.drive\\current\\mods'} label="Copy the Windows folder path" />}
   <div class="more">
-    {isBeam && <a class="btn" href="/install-guide/">Full install guide</a>}
-    {links.discord && <DiscordLink class="primary">Join Discord</DiscordLink>}
+    {isBeam && <a class="btn" href={to('/install-guide/')}>{t('Full install guide')}</a>}
+    {links.discord && <DiscordLink class="primary">{t('Join Discord')}</DiscordLink>}
   </div>
 </dialog>
 
@@ -35,14 +37,14 @@ const { title, steps, outside, isBeam } = Astro.props;
 <style>
   .after { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); background: var(--surface); color: var(--text); overflow: auto; }
   .after::backdrop { background: rgb(0 0 0 / 0.72); }
-  h2 { font-size: clamp(24px, 3vw, 32px); padding-right: 48px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); padding-inline-end: 48px; }
   .soft { margin-top: 12px; color: var(--soft); }
   ol { margin: 22px 0 18px; padding: 0; list-style: none; counter-reset: n; border-bottom: 1px solid var(--line); }
-  li { counter-increment: n; position: relative; padding: 11px 0 11px 38px; border-top: 1px solid var(--line); }
-  li::before { content: counter(n); position: absolute; left: 0; font: 700 18px/1.5 var(--display); font-stretch: 125%; color: var(--accent); }
+  li { counter-increment: n; position: relative; padding-block: 11px; padding-inline: 38px 0; border-top: 1px solid var(--line); }
+  li::before { content: counter(n); position: absolute; inset-inline-start: 0; font: 700 18px/1.5 var(--display); font-stretch: 125%; color: var(--accent); }
   .more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
   .more :global(.btn) { flex: 1 1 130px; padding-inline: 14px; }
-  .close { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+  .close { position: absolute; top: 14px; inset-inline-end: 14px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
   svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @media (max-width: 479px) {
     .after { padding: 22px 20px; }

@@ -36,7 +36,7 @@ const news = getNews(await getMods(lang));
 <style>
   .news { margin: 0 var(--gutter); border-top: 1px solid var(--line-strong); }
   .news > li { position: relative; display: grid; grid-template-columns: 130px minmax(200px, 1fr) 2fr; gap: 20px clamp(24px, 3.4vw, 56px); padding: 32px 0; border-bottom: 1px solid var(--line); }
-  .frame { aspect-ratio: 16 / 10; }
+  .frame { aspect-ratio: 16 / 9; }
   .kind { color: var(--accent); font-weight: 600; }
   h2 { font-size: clamp(22px, 2.4vw, 34px); margin: 4px 0 12px; }
   a::after { content: ''; position: absolute; inset: 0; }

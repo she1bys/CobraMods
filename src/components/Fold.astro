@@ -1,0 +1,39 @@
+---
+import { useLang } from '../lib/lang';
+
+// Shortens a long list on phones: the first few lines and a button for the rest.
+// Larger screens, printouts and browsers without JavaScript always show everything.
+interface Props { total: number; first: number; label: string }
+const { total, first, label } = Astro.props;
+const { t } = useLang(Astro.url);
+---
+
+<div class="fold" style={`--first:${first}`} data-fold={total > first + 2 ? first : undefined}>
+  <slot />
+  {total > first + 2 && <button class="text-link" type="button" data-unfold hidden>{t(label, { n: total })}</button>}
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-fold]')) {
+    const button = box.querySelector<HTMLButtonElement>('[data-unfold]')!;
+    const rest = [...box.firstElementChild!.children].slice(Number(box.dataset.fold)) as HTMLElement[];
+    rest.forEach((el) => el.classList.add('folded'));
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      rest.forEach((el) => el.classList.remove('folded'));
+      button.remove();
+      // Continue reading where the list was cut, also with a screen reader or keyboard.
+      rest[0].tabIndex = -1;
+      rest[0].focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  button { display: none; margin-top: 6px; border: 0; background-color: transparent; cursor: pointer; font-weight: 600; }
+  @media screen and (max-width: 599px) {
+    button { display: inline-block; }
+    .fold :global(.folded) { display: none !important; }
+  }
+  .fold :global([tabindex='-1']:focus) { outline: 0; }
+</style>

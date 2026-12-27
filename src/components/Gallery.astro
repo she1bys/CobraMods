@@ -131,7 +131,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
 
 <style>
   .gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(6px, 0.8vw, 12px); }
-  .gallery a { grid-column: span var(--span); aspect-ratio: 16 / 10; cursor: zoom-in; }
+  .gallery a { grid-column: span var(--span); aspect-ratio: 16 / 9; cursor: zoom-in; }
   /* Three or more: the first one spans two rows */
   .gallery a:first-child:nth-last-child(n + 3) { grid-column: span 8; grid-row: span 2; aspect-ratio: auto; }
   .gallery :global(picture) { height: 100%; }
@@ -155,7 +155,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     /* A swipeable strip: bigger pictures and a much shorter page. The next one peeks in. */
     .gallery { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
     .gallery::-webkit-scrollbar { display: none; }
-    .gallery a, .gallery a:first-child:nth-last-child(n + 3) { flex: 0 0 86%; aspect-ratio: 16 / 10; scroll-snap-align: start; }
+    .gallery a, .gallery a:first-child:nth-last-child(n + 3) { flex: 0 0 86%; aspect-ratio: 16 / 9; scroll-snap-align: start; }
     .gallery a:only-child { flex-basis: 100%; }
     :global(.js) .gallery a.rise { opacity: 1; transform: none; }
     /* Arrows move to the bottom, within reach of a thumb */

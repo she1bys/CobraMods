@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import AfterDownload from '../../../components/AfterDownload.astro';
 import CopyButton from '../../../components/CopyButton.astro';
 import DiscordBand from '../../../components/DiscordBand.astro';
+import Fold from '../../../components/Fold.astro';
 import Gallery from '../../../components/Gallery.astro';
 import Hero from '../../../components/Hero.astro';
 import Model3D from '../../../components/Model3D.astro';
@@ -134,7 +135,7 @@ const sections = [
       {features.length > 0 && (
         <section class="rise" style="--d:1">
           <h2 class="title">{t('Features')}</h2>
-          <ul class="rows">{features.map((f) => <li>{f}</li>)}</ul>
+          <Fold total={features.length} first={6} label="Show all {n} features"><ul class="rows">{features.map((f) => <li>{f}</li>)}</ul></Fold>
         </section>
       )}
     </div>
@@ -158,6 +159,7 @@ const sections = [
   {d.controls && d.controls.length > 0 && (
     <section class="section" id="controls">
       <h2 class="title rise">{t('Controls')}</h2>
+      <Fold total={d.controls.length} first={8} label="Show all {n} keys">
       <dl class="controls rise">
         {d.controls.map((c) => (
           <div>
@@ -166,7 +168,8 @@ const sections = [
           </div>
         ))}
       </dl>
-      {isBeam && <p class="muted">{t('You can change the keys in the game under Options, Controls.')}</p>}
+      </Fold>
+      {isBeam && <p class="muted keys-note">{t('You can change the keys in the game under Options, Controls.')}</p>}
     </section>
   )}
 
@@ -197,7 +200,7 @@ const sections = [
               <li>
                 <h3>{c.version}</h3>
                 {c.date && <time class="muted" datetime={isoDate(c.date)}>{date(c.date)}</time>}
-                <ul>{c.changes.map((x) => <li>{x}</li>)}</ul>
+                <div class="changes"><Fold total={c.changes.length} first={4} label="Show all {n} changes"><ul>{c.changes.map((x) => <li>{x}</li>)}</ul></Fold></div>
               </li>
             ))}
           </ol>
@@ -357,7 +360,7 @@ const sections = [
   .controls dt { direction: ltr;  display: flex; align-items: center; gap: 6px; }
   :global([dir='rtl']) .controls dt { justify-content: flex-end; }
   .controls dd { font: inherit; line-height: 1.4; color: var(--text); }
-  .controls + p { margin-top: 20px; font-size: 15px; }
+  .keys-note { margin-top: 20px; font-size: 15px; }
   kbd { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 9px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--body); }
 
   .panel { padding: clamp(24px, 2.8vw, 40px); border: 1px solid var(--line); }
@@ -375,7 +378,8 @@ const sections = [
   .log > li { display: grid; grid-template-columns: 110px 1fr; gap: 2px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
   .log h3 { font-size: 18px; line-height: 1.5; }
   .log time { grid-column: 1; font-size: 15px; }
-  .log ul { grid-column: 2; grid-row: 1 / 3; padding-inline-start: 18px; list-style: disc; }
+  .changes { grid-column: 2; grid-row: 1 / 3; }
+  .log ul { padding-inline-start: 18px; list-style: disc; }
   .log ul li + li { margin-top: 6px; }
   .log ul li::marker { color: var(--muted); }
 
@@ -416,5 +420,5 @@ const sections = [
     .duo :global(.stage:not(.full)) { aspect-ratio: 5 / 6; }
     .specs dl div { justify-content: flex-start; }
   }
-  @media (max-width: 479px) { .log > li { grid-template-columns: 1fr; } .log ul { grid-column: 1; grid-row: auto; margin-top: 8px; } }
+  @media (max-width: 479px) { .log > li { grid-template-columns: 1fr; } .changes { grid-column: 1; grid-row: auto; margin-top: 8px; } }
 </style>

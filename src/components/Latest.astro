@@ -53,10 +53,10 @@ const { mods } = Astro.props; // one, two or three
 
   @media (max-width: 767px) {
     .latest { gap: 24px; }
-    .first .frame { aspect-ratio: 16 / 10; margin: 0 calc(var(--gutter) * -1); }
+    .first .frame { aspect-ratio: 16 / 9; margin: 0 calc(var(--gutter) * -1); }
     .first { margin-bottom: 12px; }
     .latest > li:not(.first) { display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 24px; }
-    .latest > li:not(.first) .frame { aspect-ratio: 4 / 3; }
+    .latest > li:not(.first) .frame { aspect-ratio: 16 / 9; }
     .latest > li:not(.first) .info { padding: 0; }
     .latest > li:not(.first) .tagline { display: none; }
     .latest > li:not(.first) h3 { font-size: 17px; font-stretch: 112%; }

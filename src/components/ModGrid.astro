@@ -7,15 +7,13 @@ const { mods, eager } = Astro.props;
 ---
 
 <ul class="mod-grid">
-  {mods.map((mod, i) => <ModCard mod={mod} eager={eager && i === 0} />)}
+  {mods.map((mod, i) => <ModCard mod={mod} eager={eager && i === 0} wide={i === mods.length - 1 && i % 2 === 0} />)}
 </ul>
 
 <style is:global>
-  /* Wide and narrow pictures swap sides each row. A last single mod fills its row,
-     so any number of mods ends without a hole. */
-  .mod-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(48px, 5.5vw, 80px) var(--gap); }
-  .mod-grid > :nth-child(4n + 1), .mod-grid > :nth-child(4n) { grid-column: span 7; }
-  .mod-grid > :nth-child(4n + 2), .mod-grid > :nth-child(4n + 3) { grid-column: span 5; }
+  /* Two per row, in the shape of the pictures themselves, so no car is ever cut off.
+     A last single mod fills its row, so any number of mods ends without a hole. */
+  .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 5.5vw, 80px) var(--gap); }
   .mod-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   @media (max-width: 767px) {
     .mod-grid { display: block; }

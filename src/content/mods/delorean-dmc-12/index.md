@@ -10,6 +10,8 @@ releaseDate: "2026-12-28"
 downloadUrl: "https://modsfire.com/pFUWYwofmOzanrp"
 fileSize: "21.29 MB"
 coverImage: "01_front.webp"
+model: "delorean-time-machine.glb"
+modelInside: "0.38 0.97 -0.25"
 gallery:
   - image: "02_rear.webp"
     alt: "Time Machine from the rear"

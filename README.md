@@ -385,7 +385,7 @@ Every published mod gets three pictures and a caption, made from its cover: [cob
 
 ## Download numbers
 
-A mod's page can show how often it was downloaded. This only works for files on GitHub Releases, because ModsFire doesn't share its numbers. Name the tags of one mod alike, such as `lc300-v7` and `lc300-v8`, and all its versions are added up. The number appears from 10 downloads on and is refreshed once a day.
+A mod's page can show how often it was downloaded. This only works for files on GitHub Releases, because ModsFire doesn't share its numbers. Name the tags of one mod alike, such as `my-car-v7` and `my-car-v8`, and all its versions are added up. The number appears from 10 downloads on and is refreshed once a day.
 
 ## Arabic version
 

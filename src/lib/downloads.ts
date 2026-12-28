@@ -26,7 +26,7 @@ async function load(): Promise<Release[]> {
   return [];
 }
 
-/** lc300-v7 and lc300-v6 are versions of the same mod. */
+/** my-car-v7 and my-car-v6 are versions of the same mod. */
 const family = (tag: string) => tag.toLowerCase().replace(/[-_.]?v?\d+([._]\d+)*$/, '');
 
 /** Downloads of every version of this mod, or undefined when there is nothing to show. */

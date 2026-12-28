@@ -18,7 +18,7 @@ const count = t('{n} mods', { n: mods.length });
 ---
 
 <Base title={t('All mods | Cobra Mods')} description={t('Browse every Cobra Mods release. Search by name and filter by game or category.')}>
-  <PageHead title={t('Mods')} text={mods.length ? undefined : t('Nothing is published yet. New mods will appear here.')} />
+  <PageHead title={t('Mods')} text={mods.length ? undefined : t('There are no mods here right now. New ones will appear soon.')} />
   {mods.length > 0 && (
     <div class="wrap">
       {filters && (<Fragment>

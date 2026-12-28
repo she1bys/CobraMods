@@ -14,7 +14,7 @@ const news = getNews(await getMods(lang));
 ---
 
 <Base title={t('What’s new | Cobra Mods')} description={t('Every new mod and update from Cobra Mods, newest first.')} crumbs={[{ name: t('What’s new'), path: to('/whats-new/') }]}>
-  <PageHead title={t('What’s new')} text={t(news.length ? 'Every new mod and update, newest first.' : 'Nothing is published yet. New mods will appear here.')} />
+  <PageHead title={t('What’s new')} text={t(news.length ? 'Every new mod and update, newest first.' : 'There are no mods here right now. New ones will appear soon.')} />
   <ol class="news">
     {news.map(({ mod, kind, date, version, changes }) => (
       <li class="rise zoom">

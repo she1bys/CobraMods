@@ -3,8 +3,8 @@ import Cover from './Cover.astro';
 import { useLang } from '../lib/lang';
 import { isoDate, modUrl, type Mod } from '../lib/mods';
 
-interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean }
-const { mod, eager, wide } = Astro.props;
+interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean; heading?: 'h2' | 'h3' }
+const { mod, eager, wide, heading: Heading = 'h2' } = Astro.props;
 const { t, to } = useLang(Astro.url);
 const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---
@@ -18,7 +18,7 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
   data-search={[title, tagline, game, category].join(' ').toLowerCase()}
 >
   <div class="frame"><Cover mod={mod} sizes={`(max-width: 767px) 100vw, ${wide ? 92 : 46}vw`} decorative eager={eager} /></div>
-  <h2 class="badge-name"><a href={to(modUrl(mod))}>{title}</a></h2>
+  <Heading class="badge-name"><a href={to(modUrl(mod))}>{title}</a></Heading>
   <p>{tagline}</p>
   <ul class="facts">
     {draft && <li>{t('Draft')}</li>}
@@ -29,13 +29,13 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
 <style>
   .card { position: relative; min-width: 0; }
   .frame { aspect-ratio: 16 / 9; }
-  h2 { font-size: clamp(21px, 2vw, 30px); margin: 22px 0 8px; }
+  .badge-name { font-size: clamp(21px, 2vw, 30px); margin: 22px 0 8px; }
   a::after { content: ''; position: absolute; inset: 0; }
   a:focus-visible { outline: 0; }
   a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 6px; }
   p { color: var(--soft); max-width: 52ch; margin-bottom: 10px; }
   @media (max-width: 767px) {
     .frame { margin: 0 calc(var(--gutter) * -1); }
-    h2 { margin-top: 18px; }
+    .badge-name { margin-top: 18px; }
   }
 </style>

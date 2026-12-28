@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+// A full-width picture for the top of a page, in modern formats and with its own version for phones.
+interface Props { image: ImageMetadata; mobileImage?: ImageMetadata; focus?: string; alt: string; /** The first picture on the page. Others wait until they are needed. */ first?: boolean }
+const { image, mobileImage, focus, alt, first = true } = Astro.props;
+
+// Phones and tablets get the separate cover when there is one.
+const STACKED = '(max-width: 899px)';
+const formats = ['avif', 'webp'] as const;
+const build = (src: ImageMetadata, sizes: number[], format: 'avif' | 'webp') => {
+  const widths = sizes.filter((w) => w < src.width);
+  return getImage({ src, format, quality: format === 'avif' ? 62 : 80, widths: [...widths, Math.min(src.width, sizes.at(-1)!)] });
+};
+const wide = await Promise.all(formats.map((f) => build(image, [640, 960, 1440, 1920, 2560], f)));
+const tall = mobileImage && (await Promise.all(formats.map((f) => build(mobileImage, [480, 750, 1080], f))));
+---
+
+<picture>
+  {tall?.map((t, i) => (
+    <source media={STACKED} type={`image/${formats[i]}`} srcset={t.srcSet.attribute} sizes="100vw" width={mobileImage!.width} height={mobileImage!.height} />
+  ))}
+  {wide.map((w, i) => (
+    <source type={`image/${formats[i]}`} srcset={w.srcSet.attribute} sizes={`${STACKED} 135vw, 100vw`} />
+  ))}
+  <img src={wide[1].src} alt={alt} width={image.width} height={image.height} loading={first ? undefined : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" style={focus && `object-position:${focus}`} />
+</picture>

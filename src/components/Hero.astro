@@ -1,6 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
+import HeroPicture from './HeroPicture.astro';
 
 interface Props {
   title: string;
@@ -14,29 +14,13 @@ interface Props {
 }
 const { title, tagline, image, mobileImage, focus, alt, badge = true } = Astro.props;
 
-// Phones and tablets get the separate cover when there is one.
-const STACKED = '(max-width: 899px)';
-const formats = ['avif', 'webp'] as const;
-const build = (src: ImageMetadata, sizes: number[], format: 'avif' | 'webp') => {
-  const widths = sizes.filter((w) => w < src.width);
-  return getImage({ src, format, quality: format === 'avif' ? 62 : 80, widths: [...widths, Math.min(src.width, sizes.at(-1)!)] });
-};
-const wide = await Promise.all(formats.map((f) => build(image, [640, 960, 1440, 1920, 2560], f)));
-const tall = mobileImage && (await Promise.all(formats.map((f) => build(mobileImage, [480, 750, 1080], f))));
+const tall = Boolean(mobileImage);
 const size = title.length > 34 ? 'xlong' : title.length > 18 ? 'long' : '';
 ---
 
 <div class:list={['hero', { tall }]}>
   <div class="media">
-    <picture>
-      {tall?.map((t, i) => (
-        <source media={STACKED} type={`image/${formats[i]}`} srcset={t.srcSet.attribute} sizes="100vw" width={mobileImage!.width} height={mobileImage!.height} />
-      ))}
-      {wide.map((w, i) => (
-        <source type={`image/${formats[i]}`} srcset={w.srcSet.attribute} sizes={`${STACKED} 135vw, 100vw`} />
-      ))}
-      <img src={wide[1].src} alt={alt} width={image.width} height={image.height} fetchpriority="high" decoding="async" style={focus && `object-position:${focus}`} />
-    </picture>
+    <HeroPicture image={image} mobileImage={mobileImage} focus={focus} alt={alt} />
   </div>
   <div class="content">
     <h1 class:list={[size, { 'badge-name': badge }]}><span>{title}</span></h1>
@@ -51,8 +35,8 @@ const size = title.length > 34 ? 'xlong' : title.length > 18 ? 'long' : '';
 <style>
   .hero { position: relative; min-height: max(640px, 100svh); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
   .media { position: absolute; inset: 0 0 90px; overflow: hidden; }
-  .media picture { height: 100%; }
-  .media img { width: 100%; height: 100%; object-fit: cover; }
+  .media :global(picture) { height: 100%; }
+  .media :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .media::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(10 11 10 / 0.72) 62%, var(--bg) 88%); }
   .media::before { content: ''; position: absolute; inset: 0 0 auto; height: 140px; background: linear-gradient(rgb(10 11 10 / 0.6), transparent); z-index: 1; }
   .content { position: relative; padding: 220px var(--gutter) 0; }
@@ -65,7 +49,7 @@ const size = title.length > 34 ? 'xlong' : title.length > 18 ? 'long' : '';
   .actions { display: flex; flex-wrap: wrap; gap: 12px; flex: none; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .media img { animation: settle 2.6s var(--ease) both; }
+    .media :global(img) { animation: settle 2.6s var(--ease) both; }
     .hero::after { content: ''; position: absolute; inset: 0; background: var(--bg); pointer-events: none; animation: lift 1.5s ease-out both; }
     /* The padding keeps letters such as g and y whole */
     h1 { overflow: clip; padding-bottom: 0.22em; margin-bottom: -0.22em; }
@@ -100,7 +84,7 @@ const size = title.length > 34 ? 'xlong' : title.length > 18 ? 'long' : '';
     .actions { display: grid; }
     /* Without an upright phone cover, show the whole picture below the header, so no car is cut off */
     .hero:not(.tall) .media { aspect-ratio: auto; max-height: none; padding-top: 58px; }
-    .hero:not(.tall) .media picture { aspect-ratio: 16 / 9; height: auto; }
+    .hero:not(.tall) .media :global(picture) { aspect-ratio: 16 / 9; height: auto; }
     .hero:not(.tall) .media::before { top: 58px; height: 56px; background: linear-gradient(var(--bg), transparent); }
     .hero:not(.tall) .media::after { inset: 72% 0 0; }
     .hero:not(.tall) .content { margin-top: -6px; }

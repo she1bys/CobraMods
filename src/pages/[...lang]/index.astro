@@ -9,45 +9,25 @@ import Coming from '../../components/Coming.astro';
 import DiscordBand from '../../components/DiscordBand.astro';
 import DiscordLink from '../../components/DiscordLink.astro';
 import Hero from '../../components/Hero.astro';
-import Latest from '../../components/Latest.astro';
+import HeroShow from '../../components/HeroShow.astro';
+import ModGrid from '../../components/ModGrid.astro';
 import Showcase from '../../components/Showcase.astro';
-import SpecStrip from '../../components/SpecStrip.astro';
 import { languages, useLang } from '../../lib/lang';
-import { coverAlt, getFeatured, getLatest, getMods, modUrl } from '../../lib/mods';
+import { featuredFirst, getMods } from '../../lib/mods';
 import { getModel } from '../../lib/model';
 
 export const getStaticPaths = () => languages;
 
-const { t, to, lang, date } = useLang(Astro.url);
-const mods = await getMods(lang);
-const featured = getFeatured(mods);
-// The newest mod with a 3D model gets the live viewer, and the rest follow below it.
+const { t, to, lang } = useLang(Astro.url);
+const mods = featuredFirst(await getMods(lang));
+// The newest mod with a 3D model also gets the live viewer.
 const shown = mods.find((m) => m.data.model);
 const model = shown && getModel(shown);
-const latest = getLatest(mods, [featured?.id, shown?.id]);
 ---
 
 <Base title={t('Cobra Mods | Car and map mods for BeamNG.drive')} overlay>
-  {featured ? (
-    <Hero
-      title={featured.data.title}
-      tagline={featured.data.tagline}
-      image={featured.data.coverImage}
-      mobileImage={featured.data.coverImageMobile}
-      focus={featured.data.focusPoint}
-      alt={coverAlt(featured, t)}
-    >
-      <Fragment slot="actions">
-        <a class="btn primary" href={to(modUrl(featured))}>{t('View this mod')}</a>
-        {featured.data.model ? <a class="btn" href={`${to(modUrl(featured))}#model`}>{t('View in 3D')}</a> : <a class="btn" href={to('/mods/')}>{t('All mods')}</a>}
-      </Fragment>
-      <SpecStrip items={[
-        { label: t('Game'), value: featured.data.game },
-        { label: t('Category'), value: featured.data.category },
-        { label: t('Version'), value: featured.data.version },
-        { label: t('Released'), value: date(featured.data.releaseDate) },
-      ]} />
-    </Hero>
+  {mods.length > 0 ? (
+    <HeroShow mods={mods.slice(0, 5)} />
   ) : (
     <Hero title="Cobra Mods" tagline={t('Car and map mods, mainly for BeamNG.drive. New ones are on the way.')} image={studio} mobileImage={studioTall} alt={t('A car hidden under a cover in a dark studio')}>
       <Fragment slot="actions">
@@ -60,20 +40,20 @@ const latest = getLatest(mods, [featured?.id, shown?.id]);
   {shown && model && (
     <section class="section">
       <div class="section-head">
-        <h2 class="rise">{t(shown.id === featured?.id ? 'See it in 3D' : 'Explore in 3D')}</h2>
+        <h2 class="rise">{t('Explore in 3D')}</h2>
         <a class="text-link" href={to('/mods/')}>{t('All mods')}</a>
       </div>
-      <Showcase mod={shown} url={model.url} size={model.size} tagline={shown.id !== featured?.id} />
+      <Showcase mod={shown} url={model.url} size={model.size} tagline />
     </section>
   )}
 
-  {latest.length > 0 && (
+  {mods.length > 1 && (
     <section class="section">
       <div class="section-head">
-        <h2 class="rise">{t('More mods')}</h2>
+        <h2 class="rise">{t('Latest mods')}</h2>
         <a class="text-link" href={to('/mods/')}>{t('All mods')}</a>
       </div>
-      <Latest mods={latest} />
+      <ModGrid mods={mods.slice(0, 4)} heading="h3" />
     </section>
   )}
 

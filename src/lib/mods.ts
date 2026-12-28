@@ -16,12 +16,9 @@ export async function getMods(lang: Lang = 'en'): Promise<Mod[]> {
   return lang === 'ar' ? mods.map(inArabic) : mods;
 }
 
-/** The newest mod marked `featured: true`, or simply the newest mod. */
-export const getFeatured = (mods: Mod[]): Mod | undefined => mods.find((m) => m.data.featured) ?? mods[0];
-
-/** The newest mods, without those the home page already shows. */
-export const getLatest = (mods: Mod[], shown: (string | undefined)[], max = 3): Mod[] =>
-  mods.filter((m) => !shown.includes(m.id)).slice(0, max);
+/** Mods marked `featured: true` first, then the rest, newest first. */
+export const featuredFirst = (mods: Mod[]): Mod[] =>
+  [...mods].sort((a, b) => Number(b.data.featured ?? false) - Number(a.data.featured ?? false));
 
 /** Other mods, closest match first: same category, then same game, then newest. */
 export function getRelated(mods: Mod[], current: Mod, max = 2): Mod[] {

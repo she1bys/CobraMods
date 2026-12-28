@@ -144,7 +144,7 @@ git push
 - **Edit:** change its `index.md`. For a new release, update `version`, `updatedDate`, `downloadUrl` and `fileSize`, and add an entry to `changelog`.
 - **Hide:** set `draft: true`. It still shows while you run `npm run dev`, but never on the live site.
 - **Remove:** delete its folder.
-- **Show it at the top of the home page:** set `featured: true`. If several mods have this, the newest one wins. If none do, the newest mod is used.
+- **Start the home page slideshow with it:** set `featured: true`. Otherwise the newest mod comes first. The slideshow shows up to five mods, each with its cover and first three gallery pictures, so put the best pictures first.
 
 ## Add a 3D model
 
@@ -325,7 +325,7 @@ Search and filters appear on the Mods page once you have five mods. New games an
 | `videoUrl` | YouTube link. Nothing loads from YouTube until a visitor presses play |
 | `extraLinks` | List of label and url pairs |
 | `credits` | People whose work is included. Also shown on the About page |
-| `featured` | `true` puts it at the top of the home page |
+| `featured` | `true` lets the home page slideshow start with it |
 | `draft` | `true` hides it from the live site |
 
 How to write the lists. Keep the spaces at the start of each line:

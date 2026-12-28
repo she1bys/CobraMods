@@ -2,12 +2,12 @@
 import ModCard from './ModCard.astro';
 import type { Mod } from '../lib/mods';
 
-interface Props { mods: Mod[]; /** The grid is visible as soon as the page opens. */ eager?: boolean }
-const { mods, eager } = Astro.props;
+interface Props { mods: Mod[]; /** The grid is visible as soon as the page opens. */ eager?: boolean; heading?: 'h2' | 'h3' }
+const { mods, eager, heading } = Astro.props;
 ---
 
 <ul class="mod-grid">
-  {mods.map((mod, i) => <ModCard mod={mod} eager={eager && i === 0} wide={i === mods.length - 1 && i % 2 === 0} />)}
+  {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} wide={i === mods.length - 1 && i % 2 === 0} />)}
 </ul>
 
 <style is:global>

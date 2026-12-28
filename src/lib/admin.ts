@@ -11,7 +11,7 @@ const modFields: Field[] = [
   { name: 'title', label: 'Name', widget: 'string', hint: 'The name also becomes the web address when you first save.' },
   { name: 'tagline', label: 'Tagline', widget: 'string', hint: 'One short sentence. It also shows when the mod is shared on Discord.' },
   { name: 'draft', label: 'Draft', widget: 'boolean', default: false, required: false, hint: 'Turn on to hide this mod from the website.' },
-  { name: 'featured', label: 'Featured', widget: 'boolean', default: false, required: false, hint: 'Show it at the top of the home page. If several mods are featured, the newest one is used.' },
+  { name: 'featured', label: 'Featured', widget: 'boolean', default: false, required: false, hint: 'Let the slideshow on the home page start with this mod.' },
   { name: 'game', label: 'Game', widget: 'string', default: DEFAULT_GAME },
   { name: 'category', label: 'Category', widget: 'string', default: 'Car', hint: 'For example Car or Map. New categories appear in the filters by themselves.' },
   { name: 'version', label: 'Version', widget: 'string', default: '1.0' },
@@ -31,7 +31,7 @@ const modFields: Field[] = [
   ] },
   { name: 'modelInside', label: 'Inside view', widget: 'string', required: false, pattern: ['^-?\\d+(\\.\\d+)?( -?\\d+(\\.\\d+)?){2}$', 'Three numbers, such as 0.36 1.02 -0.3'], hint: 'Adds an Inside button to the 3D viewer. Three numbers for the driver’s eyes: sideways, height and forward. 0.36 1.02 -0.3 is a good start for a left-hand drive car that faces forward.' },
   { name: 'body', label: 'Description', widget: 'markdown', required: false },
-  { name: 'gallery', label: 'Gallery', label_singular: 'Picture', widget: 'list', required: false, collapsed: true, summary: '{{fields.alt}}', fields: [
+  { name: 'gallery', label: 'Gallery', label_singular: 'Picture', widget: 'list', required: false, collapsed: true, summary: '{{fields.alt}}', hint: 'The home page slideshow uses the cover and the first three pictures, so put the best ones first.', fields: [
     { name: 'image', label: 'Picture', widget: 'image' },
     { name: 'alt', label: 'What it shows', widget: 'string', required: false, hint: 'Read aloud to people who can’t see the picture.' },
   ] },

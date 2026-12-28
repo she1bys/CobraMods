@@ -4,6 +4,7 @@ import head from '../assets/brand/logo-head.webp';
 import Cover from './Cover.astro';
 import { useLang } from '../lib/lang';
 import type { Mod } from '../lib/mods';
+import { getModel } from '../lib/model';
 
 interface Props { mod: Mod; url: string; size: string }
 const { mod, url, size } = Astro.props;
@@ -14,12 +15,13 @@ const words = {
   failed: t('The 3D model could not be shown. Check your connection, or try another browser.'),
   saved: t('Picture saved'), unsaved: t('The picture could not be saved'),
 };
+const paints = getModel(mod)!.paints.map((p) => ({ ...p, label: t(p.name) }));
 const mark = await getImage({ src: head, format: 'webp', height: 170 });
 ---
 
 {/* The 3D car loads by itself when the visitor scrolls near it, so the page still opens quickly.
     With data saving on, or a very slow connection, it waits for the button instead. */}
-<div class="stage" dir="ltr" data-stage data-src={url} data-words={JSON.stringify(words)} data-alt={t('3D model of {title}', { title: mod.data.title })} data-mark={mark.src} data-file={`${mod.id}-cobramods`} data-points={JSON.stringify(mod.data.modelPoints ?? [])} data-inside={mod.data.modelInside}>
+<div class:list={["stage", { many: paints.length > 1 }]} dir="ltr" data-stage data-src={url} data-words={JSON.stringify(words)} data-paints={JSON.stringify(paints)} data-alt={t('3D model of {title}', { title: mod.data.title })} data-mark={mark.src} data-file={`${mod.id}-cobramods`} data-points={JSON.stringify(mod.data.modelPoints ?? [])} data-inside={mod.data.modelInside}>
   <div class="poster">
     <Cover mod={mod} sizes="(max-width: 767px) 100vw, 92vw" decorative />
     <div class="ask">
@@ -177,18 +179,35 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
       const names = el.availableVariants;
       if (names.length < 2) return;
       const box = find('.variants');
+      const paints = JSON.parse(stage.dataset.paints!) as { name: string; label: string; color?: string }[];
+      // Plain colors get a swatch with the name of the chosen one beside it. Liveries keep their names.
+      const swatches = paints.length === names.length && paints.every((p) => p.color);
+      const chosen = document.createElement('span');
+      const labels = new Map(paints.map((p) => [p.name, p.label]));
       const buttons = names.map((name) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = name;
+        b.dataset.name = name;
+        const label = labels.get(name) ?? name;
+        if (swatches) {
+          b.style.setProperty('--paint', paints.find((p) => p.name === name)!.color!);
+          b.setAttribute('aria-label', label);
+          b.title = label;
+        } else {
+          b.textContent = label;
+        }
         b.addEventListener('click', () => {
           el.variantName = name;
           mark(name);
         });
         return b;
       });
-      const mark = (name: string) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === name)));
-      box.replaceChildren(...buttons);
+      const mark = (name: string) => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === name)));
+        chosen.textContent = labels.get(name) ?? name;
+      };
+      box.classList.toggle('swatches', swatches);
+      box.replaceChildren(...buttons, ...(swatches ? [chosen] : []));
       box.hidden = false;
       stage.classList.add('many');
       el.variantName = names[0];
@@ -567,7 +586,13 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .note.show { opacity: 1; transform: none; }
   .hint .touch { display: none; }
   @media (hover: none) { .hint .touch { display: inline; } }
-  @media (max-width: 767px) { .hint { top: 72px; } :global([lang='ar']) .chips :global(button) { padding-inline: 11px; } }
+  .chips.swatches { align-items: center; gap: 0; overflow: visible; flex-wrap: wrap; }
+  .chips.swatches :global(button) { position: relative; width: 40px; min-height: 44px; padding: 0; border: 0; background: none; }
+  .chips.swatches :global(button::before) { content: ''; position: absolute; inset: 9px 7px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.55), transparent 46%), var(--paint); box-shadow: 0 0 0 1.5px rgb(236 237 232 / 0.4); transition: transform 0.3s var(--ease), box-shadow 0.3s; }
+  .chips.swatches :global(button[aria-pressed='true']) { box-shadow: none; }
+  .chips.swatches :global(button[aria-pressed='true']::before) { transform: scale(1.08); box-shadow: 0 0 0 2px #0d0f0d, 0 0 0 4px var(--accent); }
+  .chips.swatches :global(span) { margin-left: 10px; padding: 4px 10px; background: rgb(10 11 10 / 0.7); font-size: 15px; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 767px) { .chips.swatches { justify-content: center; } .chips.swatches :global(button) { width: 36px; } .chips.swatches :global(button::before) { inset-inline: 5px; } .chips.swatches :global(span) { flex-basis: 100%; margin: -6px 0 0; padding: 0; background: none; text-align: center; font-size: 14px; } .hint { top: 72px; } :global([lang='ar']) .chips :global(button) { padding-inline: 11px; } }
 
   .full { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; }
   .leave, .full .enter { display: none; }
@@ -575,10 +600,13 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
   .full .tools { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   :global(.no-scroll) { overflow: hidden; }
   @media (max-width: 767px) {
+    .stage { --tools: 124px; }
+    .stage.many { --tools: 192px; }
     .stage:not(.full) { aspect-ratio: 5 / 6; margin: 0 calc(var(--gutter) * -1); }
-    .poster :global(picture) { bottom: 124px; }
+    /* With colors to choose from, the car keeps its size and the stage grows. The extra class outranks the pages' own sizes. */
+    .stage.many.many:not(.full) { aspect-ratio: 5 / 7; }
+    .poster :global(picture) { bottom: var(--tools); }
     /* Room for the buttons, so they never cover the car */
-    .stage :global(model-viewer) { height: calc(100% - 124px); }
-    .stage.many :global(model-viewer) { height: calc(100% - 176px); }
+    .stage :global(model-viewer) { height: calc(100% - var(--tools)); }
   }
 </style>

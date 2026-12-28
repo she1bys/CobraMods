@@ -176,6 +176,8 @@ In the admin panel, open the mod, choose the file under **3D model** and save. B
 
 **Liveries:** if the file contains material variants (Blender's glTF add-on has a **Material Variants** option in its settings), each one becomes a button in the viewer.
 
+**Colors:** a model with material variants, such as paint colors, gets a button for each. Plain colors become round swatches by themselves.
+
 **Points on the car:** visitors can tap dots to read about a part. To add one:
 
 1. Open the mod's page and add `?points` to the end of the address, for example `cobramods.com/mods/my-car/?points`.

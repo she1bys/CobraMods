@@ -21,8 +21,31 @@ export function getModel(mod: Mod) {
     console.warn(`[mods] The 3D model of "${mod.id}" is ${formatSize(file.length)}. Below 15 MB loads much better on phones. See README.md for how to shrink it.`);
   }
   const version = createHash('sha1').update(file).digest('hex').slice(0, 8);
-  return { file, size: formatSize(file.length), url: `/mods/${mod.id}/model.glb?v=${version}` };
+  return { file, paints: readPaints(file), size: formatSize(file.length), url: `/mods/${mod.id}/model.glb?v=${version}` };
 }
+
+/** The colors or liveries inside the file. A plain paint also gives its color, for the swatches in the viewer. */
+function readPaints(file: Buffer): { name: string; color?: string }[] {
+  const json = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
+  const names: { name: string }[] = json.extensions?.KHR_materials_variants?.variants ?? [];
+  const colors = names.map(() => new Set<string>());
+  for (const mesh of json.meshes ?? []) {
+    for (const part of mesh.primitives) {
+      for (const m of part.extensions?.KHR_materials_variants?.mappings ?? []) {
+        const look = json.materials[m.material].pbrMetallicRoughness ?? {};
+        const color = look.baseColorTexture ? 'picture' : hex(look.baseColorFactor ?? [1, 1, 1]);
+        for (const v of m.variants) colors[v].add(color);
+      }
+    }
+  }
+  return names.map(({ name }, i) => {
+    const [color, ...more] = colors[i];
+    return { name, color: more.length || color === 'picture' ? undefined : color };
+  });
+}
+
+const hex = (linear: number[]) =>
+  `#${linear.slice(0, 3).map((c) => Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('')}`;
 
 const formatSize = (bytes: number) => {
   const mb = bytes / 1024 / 1024;

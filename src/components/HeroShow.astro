@@ -24,7 +24,7 @@ const shows = Astro.props.mods.map((mod) => {
 
 <section class="show opening" aria-roledescription={t('slideshow')} aria-label={t('Mods')} data-show>
   <h1 class="sr">{t('Cobra Mods | Car and map mods for BeamNG.drive')}</h1>
-  <div class="media" data-media>
+  <div class="media" data-media data-picture>
     {shows.map((s, m) => s.pictures.map((p, i) => (
       <div class:list={['shot', { on: !m && !i }]} data-shot={m} hidden={Boolean(m || i)}><HeroPicture {...p} first={!m && !i} /></div>
     )))}

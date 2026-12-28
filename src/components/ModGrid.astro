@@ -10,6 +10,45 @@ const { mods, eager, heading } = Astro.props;
   {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} solo={mods.length === 1} wide={i === mods.length - 1 && i % 2 === 0} />)}
 </ul>
 
+{/* The cards' script lives here: inside the list it would count as a card and upset the layout. */}
+<script>
+  // Only for a real mouse: on touch screens there is no pointing without opening.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const reel of document.querySelectorAll<HTMLElement>('[data-reel]')) {
+      const card = reel.closest<HTMLElement>('.card')!;
+      const shots = [...reel.querySelectorAll<HTMLElement>('.shot')];
+      const ticks = [...reel.querySelectorAll('i')];
+      let run = 0;
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      // 0 is the cover, which always lies underneath.
+      const show = (i: number) => {
+        shots.forEach((s, n) => s.classList.toggle('on', n === i - 1));
+        ticks.forEach((t, n) => t.classList.toggle('on', n === i));
+      };
+      card.addEventListener('pointerenter', async (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const mine = ++run;
+        await wait(350); // just passing by should not start anything
+        for (let i = 1; mine === run; i = (i + 1) % (shots.length + 1)) {
+          if (i) {
+            shots[i - 1].hidden = false;
+            await shots[i - 1].querySelector('img')!.decode().catch(() => {});
+            if (mine !== run) return;
+          }
+          reel.classList.add('playing');
+          show(i);
+          await wait(1500);
+        }
+      });
+      card.addEventListener('pointerleave', () => {
+        run++;
+        reel.classList.remove('playing');
+        show(0);
+      });
+    }
+  }
+</script>
+
 <style is:global>
   /* Two per row, in the shape of the pictures themselves, so no car is ever cut off.
      A last single mod fills its row, so any number of mods ends without a hole. */

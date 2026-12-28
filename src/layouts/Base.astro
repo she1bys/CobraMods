@@ -84,6 +84,46 @@ const ogImage = new URL(image.src, Astro.site).href;
         sessionStorage.setItem('intro', '1');
       } catch {}
     </script>
+    {/* Opening a mod: its picture grows into the big one on its own page, and shrinks back on the way out.
+        Browsers without this feature simply change pages. Runs early, because the browser asks before the page is drawn. */}
+    <script is:inline>
+      {
+        const modPage = /\/mods\/[^/]+\/$/;
+        const path = (url) => new URL(url).pathname;
+        let clicked;
+        addEventListener('click', (e) => (clicked = e.target.closest?.('a')), true);
+        const seen = (el) => {
+          const r = el?.getBoundingClientRect();
+          return r && r.bottom > 0 && r.top < innerHeight;
+        };
+        const name = (transition, parts) => {
+          const used = parts.filter(([el]) => seen(el));
+          for (const [el, title] of used) el.style.viewTransitionName = title;
+          transition.finished.finally(() => used.forEach(([el]) => (el.style.viewTransitionName = '')));
+          return used.length;
+        };
+        const hero = () => [[document.querySelector('[data-hero-picture]'), 'mod-picture'], [document.querySelector('[data-hero-text]'), 'mod-text']];
+        const picture = (link) => link?.closest('li, [data-show]')?.querySelector('[data-picture]');
+        addEventListener('pageswap', (e) => {
+          if (!e.viewTransition || !e.activation) return;
+          const to = path(e.activation.entry.url);
+          if (modPage.test(to) && !modPage.test(location.pathname)) {
+            if (clicked && clicked.pathname === to) name(e.viewTransition, [[picture(clicked), 'mod-picture']]);
+          } else if (modPage.test(location.pathname) && !modPage.test(to)) name(e.viewTransition, hero());
+        });
+        addEventListener('pagereveal', (e) => {
+          const from = window.navigation?.activation?.from?.url;
+          if (!e.viewTransition || !from) return;
+          if (modPage.test(location.pathname) && !modPage.test(path(from))) {
+            if (name(e.viewTransition, hero())) document.documentElement.classList.add('arrived');
+          } else if (modPage.test(path(from))) {
+            const cards = [...document.querySelectorAll('li a')].filter((a) => a.pathname === path(from)).map(picture);
+            const card = cards.find(seen);
+            if (card) name(e.viewTransition, [[card, 'mod-picture']]);
+          }
+        });
+      }
+    </script>
     {/* "<" is escaped so that no title can ever end the script early. */}
     {facts.map((f) => <script is:inline type="application/ld+json" set:html={JSON.stringify(f).replaceAll('<', '\\u003c')} />)}
     <meta name="twitter:card" content="summary_large_image" />

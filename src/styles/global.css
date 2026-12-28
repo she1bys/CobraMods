@@ -234,6 +234,13 @@ code { font: 500 0.92em/1.5 ui-monospace, 'SF Mono', Consolas, monospace; backgr
   /* Pages cross-fade into each other in browsers that support it */
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+  /* The header stays put while the page below it changes */
+  body > header { view-transition-name: site-header; }
+  ::view-transition-group(mod-picture) { animation-duration: 0.65s; animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1); }
+  ::view-transition-old(mod-picture), ::view-transition-new(mod-picture) { height: 100%; object-fit: cover; animation-duration: 0.4s; }
+  ::view-transition-old(mod-text) { animation-duration: 0.15s; }
+  ::view-transition-new(mod-text) { animation-duration: 0.35s; animation-delay: 0.35s; }
+  ::view-transition-group(site-header) { z-index: 1; }
 }
 @keyframes glow { 0%, 28%, 100% { opacity: 0; } 9%, 17% { opacity: 1; } }
 

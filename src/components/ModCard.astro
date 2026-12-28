@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import Cover from './Cover.astro';
 import { useLang } from '../lib/lang';
 import { isoDate, modUrl, type Mod } from '../lib/mods';
@@ -6,6 +7,8 @@ import { isoDate, modUrl, type Mod } from '../lib/mods';
 interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean; heading?: 'h2' | 'h3'; /** The only card: picture and text side by side. */ solo?: boolean }
 const { mod, eager, wide, solo, heading: Heading = 'h2' } = Astro.props;
 const { t, to } = useLang(Astro.url);
+const sizes = `(max-width: 767px) 100vw, ${solo ? 56 : wide ? 92 : 46}vw`;
+const more = (mod.data.gallery ?? []).slice(0, 4);
 const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---
 
@@ -17,7 +20,16 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
   data-date={isoDate(releaseDate)}
   data-search={[title, tagline, game, category].join(' ').toLowerCase()}
 >
-  <div class="frame"><Cover mod={mod} sizes={`(max-width: 767px) 100vw, ${solo ? 56 : wide ? 92 : 46}vw`} decorative eager={eager} /></div>
+  <div class="frame" data-picture>
+    <Cover mod={mod} sizes={sizes} decorative eager={eager} />
+    {/* Pointing at the card plays through these. They are only downloaded then. */}
+    {more.length > 1 && (
+      <div class="reel" aria-hidden="true" data-reel>
+        {more.map((g) => <div class="shot" hidden><Picture src={g.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280].filter((w) => w < g.image.width)} sizes={sizes} alt="" loading="lazy" /></div>)}
+        <span class="ticks"><i></i>{more.map(() => <i></i>)}</span>
+      </div>
+    )}
+  </div>
   <Heading class="badge-name"><a href={to(modUrl(mod))}>{title}</a></Heading>
   <p>{tagline}</p>
   <ul class="facts">
@@ -29,6 +41,13 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
 <style>
   .card { position: relative; min-width: 0; }
   .frame { aspect-ratio: 16 / 9; }
+  .reel { position: absolute; inset: 0; }
+  .shot { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease-in-out; }
+  .shot.on { opacity: 1; }
+  .ticks { position: absolute; inset: auto 16px 14px; display: flex; gap: 5px; opacity: 0; transition: opacity 0.4s; }
+  .playing .ticks { opacity: 1; }
+  .ticks i { flex: 1; height: 2px; background: rgb(236 237 232 / 0.35); transition: background-color 0.4s; }
+  .ticks i.on { background: var(--accent); }
   .badge-name { font-size: clamp(21px, 2vw, 30px); margin: 22px 0 8px; }
   a::after { content: ''; position: absolute; inset: 0; }
   a:focus-visible { outline: 0; }

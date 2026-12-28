@@ -19,7 +19,7 @@ const news = getNews(await getMods(lang));
     {news.map(({ mod, kind, date, version, changes }) => (
       <li class="rise zoom">
         <time class="muted" datetime={isoDate(date)}>{show(date)}</time>
-        <div class="frame"><Cover mod={mod} sizes="(max-width: 767px) 100vw, 26vw" decorative /></div>
+        <div class="frame" data-picture><Cover mod={mod} sizes="(max-width: 767px) 100vw, 26vw" decorative /></div>
         <div class="what">
           <p class="kind">{kind === 'release' ? t('New mod') : t('Update, version {version}', { version: iso(version) })}</p>
           <h2 class="badge-name"><a href={to(modUrl(mod)) + (kind === 'update' && changes.length ? '#changelog' : '')}>{mod.data.title}</a></h2>

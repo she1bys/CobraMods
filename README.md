@@ -316,7 +316,7 @@ Search and filters appear on the Mods page once you have five mods. New games an
 | `modelPoints` | Dots on the 3D car, each with a `label`, `text` and `spot` |
 | `modelInside` | Adds an Inside button to the 3D viewer, such as `"0.36 1.02 -0.3"` |
 | `photoTour` | Points on the cover that open a close-up, each with a `label`, `text`, `spot` such as `"40% 44%"` and `image`. Only shown without a 3D model |
-| `variants` | Versions of the car, side by side, each with a `name` and a list of `points` |
+| `variants` | Versions of the car, side by side, each with a `name`, a list of `points` and, if every version has one, an `image` |
 | `controls` | Keys, each with a `key` such as `"Alt+D"` and an `action` |
 | `specs` | List of label and value pairs |
 | `features` | List of short lines |

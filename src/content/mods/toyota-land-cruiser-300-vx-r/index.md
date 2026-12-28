@@ -10,6 +10,30 @@ releaseDate: "2026-12-28"
 downloadUrl: "https://modsfire.com/hrOIIaBZjLXu7Nf"
 fileSize: "33.38 MB"
 coverImage: "01_front.webp"
+model: "toyota-land-cruiser-300-vx-r.glb"
+modelInside: "0.42 1.42 -0.05"
+modelPoints:
+  - label: "LED headlights"
+    text: "With a daytime strip and running indicators. Press the moon button to see them shine."
+    spot: "-0.73 1 2.26 -0.45 0.1 0.9"
+  - label: "Engine"
+    text: "A 3.5 V6 twin-turbo petrol with 409 hp, or a 3.3 V6 diesel with 700 Nm. The hood opens with a key or a click."
+    spot: "-0.3 1.2 1.46 -0.4 0.3 0.9"
+  - label: "Wheels"
+    text: "The factory alloys of the VX-R. The Maxxis 900 and Dune versions come on desert tyres."
+    spot: "-0.955 0.4 1.571 -1 0 0.15"
+  - label: "Cabin"
+    text: "Live dashboard, map screen, YouTube screen and clickable controls."
+    spot: "-0.13 1.57 0.81 -0.15 0.6 0.8"
+  - label: "Off-road"
+    text: "Crawl Control, Downhill Assist and Multi-Terrain Select, with low range and centre and rear locks."
+    spot: "-0.98 0.4 0.1 -1 0.2 0.1"
+  - label: "Rear lamps"
+    text: "LED lamps with running indicators, like the front."
+    spot: "-0.71 1.2 -2.31 -0.6 0.1 -0.8"
+  - label: "Number plates"
+    text: "Cobra Mods plates, with Kuwait plates in the parts menu. Type your own number."
+    spot: "0 0.9 -2.39 0.15 0.1 -1"
 gallery:
   - image: "02_rear.webp"
     alt: "Land Cruiser 300 from the rear"
@@ -57,21 +81,27 @@ features:
   - "9 paint colours"
 variants:
   - name: "VX-R"
+    image: "01_front.webp"
     points:
       - "3.5 V6 twin-turbo petrol, 409 hp and 650 Nm"
   - name: "VX-R 3.3 Diesel"
+    image: "10_diesel.webp"
     points:
       - "V6 twin-turbo diesel, 302 hp and 700 Nm"
   - name: "VX-R Maxxis 900"
+    image: "11_maxxis_900.webp"
     points:
       - "Desert tyres and a small lift"
   - name: "VX-R Dune"
+    image: "12_dune.webp"
     points:
       - "Aired-down Maxxis 900 tyres, 5 cm lift, firmer dampers, locked rear axle"
   - name: "VX-R Kuwait National Day"
+    image: "13_kuwait_national_day.webp"
     points:
       - "Kuwait flag on the rear window"
   - name: "VX-R Kuwait Heritage"
+    image: "14_kuwait_heritage.webp"
     points:
       - "Kuwait’s 1915-1961 flag"
 controls:

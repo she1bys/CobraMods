@@ -3,21 +3,21 @@ import Cover from './Cover.astro';
 import { useLang } from '../lib/lang';
 import { isoDate, modUrl, type Mod } from '../lib/mods';
 
-interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean; heading?: 'h2' | 'h3' }
-const { mod, eager, wide, heading: Heading = 'h2' } = Astro.props;
+interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean; heading?: 'h2' | 'h3'; /** The only card: picture and text side by side. */ solo?: boolean }
+const { mod, eager, wide, solo, heading: Heading = 'h2' } = Astro.props;
 const { t, to } = useLang(Astro.url);
 const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---
 
 <li
-  class:list={['card zoom', { rise: !eager }]}
+  class:list={['card zoom', { rise: !eager, solo }]}
   data-name={title}
   data-game={game}
   data-category={category}
   data-date={isoDate(releaseDate)}
   data-search={[title, tagline, game, category].join(' ').toLowerCase()}
 >
-  <div class="frame"><Cover mod={mod} sizes={`(max-width: 767px) 100vw, ${wide ? 92 : 46}vw`} decorative eager={eager} /></div>
+  <div class="frame"><Cover mod={mod} sizes={`(max-width: 767px) 100vw, ${solo ? 56 : wide ? 92 : 46}vw`} decorative eager={eager} /></div>
   <Heading class="badge-name"><a href={to(modUrl(mod))}>{title}</a></Heading>
   <p>{tagline}</p>
   <ul class="facts">
@@ -34,6 +34,13 @@ const { title, tagline, game, category, version, releaseDate, draft, model } = m
   a:focus-visible { outline: 0; }
   a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 6px; }
   p { color: var(--soft); max-width: 52ch; margin-bottom: 10px; }
+  @media (min-width: 768px) {
+    .solo { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap); }
+    .solo > * { grid-column: 2; }
+    .solo .frame { grid-area: 1 / 1 / -1 / 2; }
+    .solo .badge-name { grid-row: 1; align-self: end; margin-top: 0; font-size: clamp(24px, 2.6vw, 38px); }
+    .solo .facts { grid-row: 3; }
+  }
   @media (max-width: 767px) {
     .frame { margin: 0 calc(var(--gutter) * -1); }
     .badge-name { margin-top: 18px; }

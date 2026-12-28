@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import AfterDownload from '../../../components/AfterDownload.astro';
@@ -42,6 +43,8 @@ const download = { ...downloadLink(d.downloadUrl), 'data-download': '' };
 const downloads = await getDownloads(mod);
 const specs = d.specs ?? [];
 const features = d.features ?? [];
+// Pictures only when every version has one, so the cards stay in line.
+const pictures = Boolean(d.variants?.length) && d.variants!.every((v) => v.image);
 const steps = d.installSteps?.length
   ? d.installSteps
   : isBeam
@@ -158,9 +161,15 @@ const sections = [
 
   {d.variants && d.variants.length > 0 && (
     <section class="section" id="versions">
-      <h2 class="title rise">{t('Versions')}</h2>
-      <ul class:list={['variants', { odd: d.variants.length % 3 === 1 }]}>
-        {d.variants.map((v, i) => <li class="rise" style={`--d:${i % 3}`}><h3>{v.name}</h3><ul>{v.points.map((x) => <li>{x}</li>)}</ul></li>)}
+      <h2 class="title rise" id="versions-title">{t('Versions')}</h2>
+      <ul data-strip aria-labelledby="versions-title" class:list={['variants', { pictures }]} style={`--n:${d.variants.length % 3 === 1 && d.variants.length < 7 ? 2 : Math.min(3, d.variants.length)}`}>
+        {d.variants.map((v, i) => (
+          <li class="rise" style={`--d:${i % 3}`}>
+            {pictures && v.image && <div class="frame"><Picture src={v.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[400, 640, 960].filter((w) => w < v.image!.width)} sizes="(max-width: 599px) 78vw, (max-width: 899px) 46vw, 31vw" alt="" loading="lazy" /></div>}
+            <h3>{v.name}</h3>
+            {v.points.length === 1 ? <p>{v.points[0]}</p> : <ul>{v.points.map((x) => <li>{x}</li>)}</ul>}
+          </li>
+        ))}
       </ul>
     </section>
   )}
@@ -274,6 +283,10 @@ const sections = [
     }
   }
 
+  // On phones the versions scroll sideways, so the keyboard must be able to reach them.
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  if (strip) new ResizeObserver(() => (strip.scrollWidth > strip.clientWidth + 1 ? (strip.tabIndex = 0) : strip.removeAttribute('tabindex'))).observe(strip);
+
   const send = document.querySelector<HTMLButtonElement>('[data-send]');
   if (send && 'share' in navigator && matchMedia('(hover: none) and (pointer: coarse)').matches) {
     send.hidden = false;
@@ -366,9 +379,12 @@ const sections = [
   .rows li { padding: 13px 0; border-bottom: 1px solid var(--line); }
 
   /* The versions side by side */
-  .variants { display: grid; grid-template-columns: repeat(3, 1fr); border: solid var(--line); border-width: 1px 0 0; border-inline-start-width: 1px; }
-  .variants.odd { grid-template-columns: 1fr 1fr; }
+  .variants { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: solid var(--line); border-width: 1px 0 0; border-inline-start-width: 1px; }
   .variants > li { padding: clamp(20px, 2.2vw, 32px); border: solid var(--line); border-width: 0 0 1px; border-inline-end-width: 1px; }
+  .variants p { margin-top: 8px; color: var(--soft); }
+  .variants.pictures { gap: 40px var(--gap); border: 0; }
+  .variants.pictures > li { padding: 0; border: 0; }
+  .variants .frame { aspect-ratio: 16 / 9; margin-bottom: 18px; }
   .variants ul { margin-top: 12px; padding-inline-start: 18px; color: var(--soft); list-style: disc; }
   .variants ul li::marker { color: var(--accent); }
 
@@ -408,7 +424,7 @@ const sections = [
     .get .view3d { order: 2; }
     .get .send { order: 1; }
     .split, .duo { grid-template-columns: minmax(0, 1fr); }
-    .variants, .variants.odd { grid-template-columns: 1fr 1fr; }
+    .variants { grid-template-columns: 1fr 1fr; }
     .controls { columns: 2; }
     .duo { gap: 56px; }
     .duo :global(.stage:not(.full)) { flex: none; min-height: 0; aspect-ratio: 16 / 10; }
@@ -428,7 +444,12 @@ const sections = [
     :global(body:has([data-dock]) footer) { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
   }
   @media (max-width: 599px) {
-    .variants, .variants.odd { grid-template-columns: 1fr; }
+    .variants { grid-template-columns: 1fr; }
+    /* A strip to swipe through, like the gallery */
+    .variants.pictures { display: flex; gap: 14px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .variants.pictures::-webkit-scrollbar { display: none; }
+    .variants.pictures > li { flex: 0 0 78%; padding: 0; scroll-snap-align: start; }
+    :global(.js) .variants.pictures > li.rise { opacity: 1; transform: none; }
     .variants > li { padding: 18px 20px; }
     .controls { columns: 1; }
     .controls div { min-height: 52px; padding: 7px 0; }

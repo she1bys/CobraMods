@@ -49,6 +49,7 @@ const modFields: Field[] = [
   { name: 'variants', label: 'Versions of the car', label_singular: 'Version', widget: 'list', required: false, collapsed: true, summary: '{{fields.name}}', hint: 'For a mod with several versions in the game, such as a petrol and a diesel one. Visitors see them side by side.', fields: [
     { name: 'name', label: 'Name', widget: 'string' },
     { name: 'points', label: 'What is different', label_singular: 'Point', widget: 'list', field: { name: 'point', label: 'Point', widget: 'string' } },
+    { name: 'image', label: 'Picture', widget: 'image', required: false, hint: 'Best when every version has one. You can choose a picture that is already in the gallery.' },
   ] },
   { name: 'controls', label: 'Controls', label_singular: 'Key', widget: 'list', required: false, collapsed: true, summary: '{{fields.key}}: {{fields.action}}', fields: [
     { name: 'key', label: 'Key', widget: 'string', hint: 'For example K or Alt+D.' },

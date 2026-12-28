@@ -7,7 +7,7 @@ const { mods, eager, heading } = Astro.props;
 ---
 
 <ul class="mod-grid">
-  {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} wide={i === mods.length - 1 && i % 2 === 0} />)}
+  {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} solo={mods.length === 1} wide={i === mods.length - 1 && i % 2 === 0} />)}
 </ul>
 
 <style is:global>

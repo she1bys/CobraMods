@@ -147,7 +147,7 @@ const mods = defineCollection({
           specs: optional(list('specs', z.strictObject({ label: text('label'), value: looseText('value') }))),
           features: optional(list('features', text('features item'))),
           variants: optional(
-            list('variants', z.strictObject({ name: text('name'), points: list('points', text('points item')) })),
+            list('variants', z.strictObject({ name: text('name'), points: list('points', text('points item')), image: optional(image()) })),
           ),
           controls: optional(list('controls', z.strictObject({ key: looseText('key'), action: text('action') }))),
           installSteps: optional(list('installSteps', text('installSteps item'))),

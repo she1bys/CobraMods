@@ -62,7 +62,7 @@ export function inArabic(mod: Mod): Mod {
       modelPoints: d.modelPoints?.map((p) => ({ ...p, label: arabic(p.label), text: maybe(p.text) })),
       specs: d.specs?.map((s) => ({ label: arabic(s.label), value: arabic(s.value) })),
       features: d.features?.map(arabic),
-      variants: d.variants?.map((v) => ({ name: arabic(v.name), points: v.points.map(arabic) })),
+      variants: d.variants?.map((v) => ({ ...v, name: arabic(v.name), points: v.points.map(arabic) })),
       controls: d.controls?.map((c) => ({ ...c, action: arabic(c.action) })),
       installSteps: d.installSteps?.map(arabic),
       changelog: d.changelog?.map((c) => ({ ...c, changes: c.changes.map(arabic) })),

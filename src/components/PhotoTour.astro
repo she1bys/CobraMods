@@ -1,0 +1,185 @@
+---
+import { Picture } from 'astro:assets';
+import Cover from './Cover.astro';
+import { useLang } from '../lib/lang';
+import type { Mod } from '../lib/mods';
+
+// For mods without a 3D model: points on the cover that open a close-up photo and explain that part.
+interface Props { mod: Mod }
+const { mod } = Astro.props;
+const { ar, t } = useLang(Astro.url);
+const stops = mod.data.photoTour!.map((p) => ({
+  ...p,
+  alt: mod.data.gallery?.find((g) => g.image.src === p.image.src)?.alt ?? p.label,
+}));
+const sizes = '(max-width: 767px) 100vw, 62vw';
+---
+
+<div class="tour" data-photos data-next={t('Next')} data-finish={t('Finish')} data-copied={t('Copied')}>
+  {/* A picture reads the same in every language, so the points keep their places. */}
+  <div class="view" dir="ltr">
+    <div class="whole"><Cover mod={mod} sizes={sizes} /></div>
+    {stops.map((p) => (
+      <div class="close" hidden>
+        <Picture src={p.image} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280, 1600].filter((w) => w < p.image.width)} sizes={sizes} alt={p.alt} loading="lazy" />
+      </div>
+    ))}
+    {stops.map((p, i) => {
+      const [x, y] = p.spot.split(' ');
+      return <button class="dot" type="button" style={`left:${x};top:${y}`} data-dot={i} data-x={x} data-y={y} aria-label={p.label} hidden />;
+    })}
+    <button class="out" type="button" data-out hidden>{t('Whole car')}</button>
+  </div>
+  <div class="caption">
+    <div class="start" data-start>
+      <button class="btn light" type="button" data-go>{t('Take the tour')}</button>
+      <p class="muted">{t('Or choose a point on the car to look closer.')}</p>
+    </div>
+    <div class="fact away" data-fact>
+      {/* All texts lie invisibly on top of each other, so the longest one sets the height and the page never jumps. */}
+      <div class="texts">
+        {stops.map((p) => <div class="size" aria-hidden="true" data-text><strong>{p.label}</strong>{p.text && <span>{p.text}</span>}</div>)}
+        <div role="status" data-words></div>
+      </div>
+      <div class="steps" dir="ltr">
+        <button type="button" data-back aria-label={t('Previous point')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></button>
+        <span data-count></span>
+        <button type="button" data-next-stop><b dir={ar ? 'rtl' : undefined}></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tour = document.querySelector<HTMLElement>('[data-photos]');
+  if (tour) {
+    const find = <T extends HTMLElement = HTMLElement>(s: string) => tour.querySelector<T>(s)!;
+    const view = find('.view');
+    const whole = find('.whole');
+    const close = [...tour.querySelectorAll<HTMLElement>('.close')];
+    const dots = [...tour.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const texts = [...tour.querySelectorAll<HTMLElement>('[data-text]')];
+    const go = find<HTMLButtonElement>('[data-go]');
+    const next = find<HTMLButtonElement>('[data-next-stop]');
+    const back = find<HTMLButtonElement>('[data-back]');
+    const out = find<HTMLButtonElement>('[data-out]');
+    let stop = -1;
+
+    // The points only work with this script, so they appear with it.
+    for (const d of dots) d.hidden = false;
+
+    /** Close-ups are only downloaded once somebody is about to see them. */
+    const fetchPicture = (i: number) => {
+      if (close[i]) close[i].hidden = false;
+    };
+    const show = async (i: number) => {
+      stop = i;
+      const open = i >= 0;
+      view.classList.toggle('open', open);
+      find('[data-start]').classList.toggle('away', open);
+      find('[data-fact]').classList.toggle('away', !open);
+      out.hidden = !open;
+      for (const d of dots) d.inert = open;
+      if (!open) {
+        close.forEach((c) => c.classList.remove('show'));
+        whole.style.transform = '';
+        return;
+      }
+      const { x, y } = dots[i].dataset;
+      whole.style.transformOrigin = `${x} ${y}`;
+      whole.style.transform = 'scale(1.9)';
+      find('[data-words]').replaceChildren(...texts[i].cloneNode(true).childNodes);
+      find('[data-count]').textContent = `${i + 1} / ${dots.length}`;
+      next.querySelector('b')!.textContent = i === dots.length - 1 ? tour.dataset.finish! : tour.dataset.next!;
+      back.disabled = i === 0;
+      fetchPicture(i);
+      await close[i].querySelector('img')!.decode().catch(() => {});
+      if (stop !== i) return; // somebody already moved on
+      close.forEach((c, n) => c.classList.toggle('show', n === i));
+      fetchPicture(i + 1);
+    };
+
+    dots.forEach((d, i) => {
+      d.addEventListener('pointerenter', () => fetchPicture(i), { once: true });
+      d.addEventListener('click', () => {
+        show(i);
+        next.focus({ preventScroll: true });
+      });
+    });
+    go.addEventListener('pointerenter', () => fetchPicture(0), { once: true });
+    go.addEventListener('click', () => {
+      show(0);
+      next.focus({ preventScroll: true });
+    });
+    const leave = () => {
+      const from = dots[stop];
+      show(-1);
+      (from ?? go).focus({ preventScroll: true });
+    };
+    next.addEventListener('click', () => (stop < dots.length - 1 ? show(stop + 1) : leave()));
+    back.addEventListener('click', () => {
+      show(stop - 1);
+      if (back.disabled) next.focus({ preventScroll: true });
+    });
+    out.addEventListener('click', leave);
+    tour.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && stop >= 0) leave();
+    });
+
+    // For the owner: with ?points in the address, clicking the picture copies that spot.
+    if (new URLSearchParams(location.search).has('points')) {
+      view.addEventListener('click', async (e) => {
+        if (stop >= 0 || (e.target as HTMLElement).closest('button')) return;
+        const r = view.getBoundingClientRect();
+        const spot = `${Math.round(((e.clientX - r.left) / r.width) * 100)}% ${Math.round(((e.clientY - r.top) / r.height) * 100)}%`;
+        await navigator.clipboard?.writeText(spot).catch(() => {});
+        find('[data-start] p').textContent = `${tour.dataset.copied}: ${spot}`;
+      });
+    }
+  }
+</script>
+
+<style>
+  .tour { display: flex; flex-direction: column; flex: 1; background: var(--surface); }
+  .view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+  .whole, .close { position: absolute; inset: 0; }
+  .whole { transition: transform 1s var(--ease); }
+  .view :global(picture), .view :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .close { opacity: 0; visibility: hidden; transform: scale(1.06); transition: opacity 0.55s ease-out, transform 1.1s var(--ease), visibility 0.55s; }
+  .close.show { opacity: 1; visibility: visible; transform: none; }
+
+  .dot { position: absolute; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 0.3s; }
+  .dot::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1.5px rgb(10 11 10 / 0.75), 0 0 0 6px rgb(236 237 232 / 0.32), 0 0 12px rgb(0 0 0 / 0.7); transition: background-color 0.3s, transform 0.3s var(--ease); }
+  @media (hover: hover) { .dot:hover::before { background: var(--accent); transform: scale(1.25); } }
+  .dot:focus-visible { outline-offset: -4px; }
+  .open .dot { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+  .out { position: absolute; z-index: 1; top: 14px; right: 14px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); background: rgb(10 11 10 / 0.78); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  .caption { flex: 1; display: grid; align-items: center; min-height: 128px; padding: 18px clamp(18px, 2vw, 28px); }
+  .caption > *, .texts > * { grid-area: 1 / 1; }
+  .away, .size { visibility: hidden; }
+  :global(html:not(.js)) .caption { display: none; }
+  .texts { display: grid; align-items: center; }
+  .start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .fact { display: flex; justify-content: space-between; align-items: center; gap: 12px 32px; }
+  .fact:not(.away) { animation: fact 0.45s var(--ease); }
+  .fact :global(strong) { display: block; margin-bottom: 2px; font: 700 19px/1.4 var(--display); font-stretch: 118%; }
+  .fact :global(span) { color: var(--soft); }
+  .fact > :first-child { max-width: 52ch; }
+  .steps { flex: none; display: flex; align-items: center; gap: 4px; margin-right: -8px; }
+  .steps span { min-width: 44px; text-align: center; font-size: 15px; }
+  .steps button { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .steps button:disabled { opacity: 0.3; cursor: default; }
+  .steps b { font-weight: 600; }
+  .steps svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  @keyframes fact { from { opacity: 0; transform: translateY(10px); } }
+  @media (max-width: 767px) {
+    .tour { margin: 0 calc(var(--gutter) * -1); }
+    .caption { padding: 18px var(--gutter); }
+    .fact { flex-direction: column; align-items: stretch; align-self: stretch; }
+    .texts { align-items: start; }
+    .steps { margin: 0 -8px; }
+    .steps span { margin-right: auto; }
+    .start .btn { width: 100%; }
+  }
+</style>

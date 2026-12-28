@@ -102,6 +102,20 @@ const mods = defineCollection({
             ),
           ),
 
+          photoTour: optional(
+            list(
+              'photoTour',
+              z.strictObject({
+                label: text('label'),
+                text: optional(text('text')),
+                spot: text('spot').regex(/^\d{1,3}% \d{1,3}%$/, {
+                  error: '"spot" must be two percentages, across then down, for example  spot: "40% 44%"',
+                }),
+                image: image(),
+              }),
+            ),
+          ),
+
           model: optional(
           text('model').regex(/\.glb$/i, {
             error: '"model" must be a .glb file. In Blender, export as glTF 2.0 with the format "glTF Binary (.glb)".',

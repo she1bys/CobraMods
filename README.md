@@ -9,6 +9,7 @@ You only need this file to run the site, add mods and put it online.
 - [Add a mod](#add-a-mod)
 - [Edit, hide or remove a mod](#edit-hide-or-remove-a-mod)
 - [Add a 3D model](#add-a-3d-model)
+- [Photo tour](#photo-tour)
 - [Upload a mod file to GitHub Releases](#upload-a-mod-file-to-github-releases)
 - [Announce mods on Discord](#announce-mods-on-discord)
 - [Put the site online](#put-the-site-online)
@@ -190,6 +191,12 @@ In the admin panel, open the mod, choose the file under **3D model** and save. B
 - *The car lies on its side:* rotate it upright and repeat step 1.4.
 - *The "Front" button shows the back:* turn the car 180 degrees around the vertical axis and repeat step 1.4.
 
+## Photo tour
+
+A mod without a 3D model can have a tour with photos: points on the cover that open a close-up and explain that part. In the admin panel, open the mod and add stops under **Photo tour**, each with a title, a short text, a close-up and a spot. A spot is two percentages, across then down, so `50% 50%` is the middle of the cover. Once the tour is online, add `?points` to the page's address and click the cover to copy exact spots.
+
+When you add a 3D model, the 3D viewer takes its place.
+
 ## Upload a mod file to GitHub Releases
 
 Don't put ZIP files in this repository. Attach them to a release:
@@ -306,6 +313,7 @@ Search and filters appear on the Mods page once you have five mods. New games an
 | `model` | A `.glb` file that visitors can turn around in 3D. See [Add a 3D model](#add-a-3d-model) |
 | `modelPoints` | Dots on the 3D car, each with a `label`, `text` and `spot` |
 | `modelInside` | Adds an Inside button to the 3D viewer, such as `"0.36 1.02 -0.3"` |
+| `photoTour` | Points on the cover that open a close-up, each with a `label`, `text`, `spot` such as `"40% 44%"` and `image`. Only shown without a 3D model |
 | `variants` | Versions of the car, side by side, each with a `name` and a list of `points` |
 | `controls` | Keys, each with a `key` such as `"Alt+D"` and an `action` |
 | `specs` | List of label and value pairs |

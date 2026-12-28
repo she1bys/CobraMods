@@ -35,6 +35,12 @@ const modFields: Field[] = [
     { name: 'image', label: 'Picture', widget: 'image' },
     { name: 'alt', label: 'What it shows', widget: 'string', required: false, hint: 'Read aloud to people who can’t see the picture.' },
   ] },
+  { name: 'photoTour', label: 'Photo tour', label_singular: 'Stop', widget: 'list', required: false, collapsed: true, summary: '{{fields.label}}', hint: 'Points on the cover that open a close-up photo. Shown for mods without a 3D model.', fields: [
+    { name: 'label', label: 'Title', widget: 'string', hint: 'For example Engine.' },
+    { name: 'text', label: 'Text', widget: 'string', required: false, hint: 'One or two short sentences.' },
+    { name: 'spot', label: 'Spot', widget: 'string', pattern: ['^\\d{1,3}% \\d{1,3}%$', 'Write two percentages, such as 40% 44%'], hint: 'Where the point sits on the cover: across, then down. 50% 50% is the middle. Once the tour is online, you can add **?points** to the page’s address and click the cover to copy a spot.' },
+    { name: 'image', label: 'Close-up', widget: 'image' },
+  ] },
   { name: 'specs', label: 'Specs', label_singular: 'Spec', widget: 'list', required: false, collapsed: true, summary: '{{fields.label}}: {{fields.value}}', fields: [
     { name: 'label', label: 'Name', widget: 'string', hint: 'For example Power.' },
     { name: 'value', label: 'Value', widget: 'string', hint: 'For example 450 hp.' },

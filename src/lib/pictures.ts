@@ -14,7 +14,8 @@ const files = (mod: Mod) => {
   const [, fields] = readFileSync(mod.filePath!, 'utf8').split(/^---\s*$/m);
   const at = (name: string) => join(dirname(mod.filePath!), name);
   const cover = fields.match(/^coverImage:\s*["']?(.+?)["']?\s*$/m)![1];
-  const gallery = [...fields.matchAll(/^\s+-?\s*image:\s*["']?(.+?)["']?\s*$/gm)].map((m) => m[1]);
+  const [, list = ''] = fields.match(/^gallery:\s*\n((?:[ -].*\n)*)/m) ?? [];
+  const gallery = [...list.matchAll(/^\s+-?\s*image:\s*["']?(.+?)["']?\s*$/gm)].map((m) => m[1]);
   return { cover: at(cover), gallery: gallery.map(at) };
 };
 const logo = (height: number) => sharp(LOGO).resize({ height }).png().toBuffer({ resolveWithObject: true });

@@ -9,6 +9,7 @@ import Gallery from '../../../components/Gallery.astro';
 import Hero from '../../../components/Hero.astro';
 import Model3D from '../../../components/Model3D.astro';
 import ModGrid from '../../../components/ModGrid.astro';
+import PhotoTour from '../../../components/PhotoTour.astro';
 import SpecStrip from '../../../components/SpecStrip.astro';
 import Video from '../../../components/Video.astro';
 import { proseInArabic, useLang, type Lang } from '../../../lib/lang';
@@ -32,6 +33,7 @@ const and = t(', ');
 const { Content } = await render(mod);
 const hasText = Boolean(mod.body?.trim());
 const model = getModel(mod);
+const photos = !model && Boolean(d.photoTour?.length);
 const isBeam = d.game === DEFAULT_GAME;
 const size = d.fileSize && iso(d.fileSize);
 const file = [t('Version {version}', { version: iso(d.version) }), size].filter(Boolean).join(and);
@@ -60,6 +62,12 @@ const details = [
   ...(d.updatedDate ? [{ label: t('Updated'), value: date(d.updatedDate) }] : []),
 ];
 
+// Visitors paste this into Discord, so that a bug report has everything needed to find the problem.
+const report = [
+  `${t('Bug report')}: ${d.title}, ${t('Version {version}', { version: d.version })}`,
+  ...['Game version', 'Version of the car', 'What happened', 'What I did just before', 'Other mods switched on (yes or no)'].filter((x) => x !== 'Version of the car' || d.variants?.length).map((x) => `${t(x)}: `),
+].join('\n');
+
 // People who did the same job share one line.
 const credits = new Map<string, NonNullable<typeof d.credits>>();
 for (const c of d.credits ?? []) credits.set(c.role ?? '', [...(credits.get(c.role ?? '') ?? []), c]);
@@ -67,7 +75,8 @@ for (const c of d.credits ?? []) credits.set(c.role ?? '', [...(credits.get(c.ro
 const hasOverview = hasText || features.length > 0;
 const sections = [
   model && { id: 'model', label: '3D model' },
-  !model && specs.length > 0 && { id: 'specs', label: 'Specs' },
+  photos && { id: 'close-up', label: 'Up close' },
+  !model && !photos && specs.length > 0 && { id: 'specs', label: 'Specs' },
   hasOverview && { id: 'overview', label: 'Overview' },
   d.variants?.length && { id: 'versions', label: 'Versions' },
   d.gallery?.length && { id: 'gallery', label: 'Gallery' },
@@ -107,16 +116,22 @@ const sections = [
     <div class="toc-get" inert><span>{d.title}</span><a class="btn primary" {...download}>{t('Download')}</a></div>
   </nav>
 
-  {(model || specs.length > 0) && (
-    <div class:list={['section', { duo: model && specs.length > 0 }]}>
+  {(model || photos || specs.length > 0) && (
+    <div class:list={['section', { duo: (model || photos) && specs.length > 0 }]}>
       {model && (
         <section id="model">
           <h2 class="title rise">{t('3D model')}</h2>
           <Model3D mod={mod} url={model.url} size={model.size} />
         </section>
       )}
+      {photos && (
+        <section id="close-up">
+          <h2 class="title rise">{t('Up close')}</h2>
+          <PhotoTour mod={mod} />
+        </section>
+      )}
       {specs.length > 0 && (
-        <section id="specs" class:list={['specs rise', { wide: !model }]}>
+        <section id="specs" class:list={['specs rise', { wide: !model && !photos }]}>
           <h2 class="title">{t('Specs')}</h2>
           <dl style={`--n:${specs.length % 4 === 0 ? 4 : Math.min(3, specs.length)}`}>{specs.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
         </section>
@@ -229,7 +244,9 @@ const sections = [
     </section>
   )}
 
-  <DiscordBand title="Need help with this mod?" text="Ask on Discord, or tell me about a bug you found." />
+  <DiscordBand title="Need help with this mod?" text="Ask on Discord, or tell me about a bug you found. The form helps me fix it faster.">
+    <CopyButton text={report} label="Copy the bug report form" />
+  </DiscordBand>
 
   {steps.length > 0 && <AfterDownload title={d.title} steps={d.installSteps?.length ? steps : steps.slice(1)} outside={'target' in download} isBeam={isBeam} />}
 

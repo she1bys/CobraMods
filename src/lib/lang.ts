@@ -58,6 +58,7 @@ export function inArabic(mod: Mod): Mod {
       category: arabic(d.category),
       coverAlt: maybe(d.coverAlt),
       gallery: d.gallery?.map((g) => ({ ...g, alt: maybe(g.alt) })),
+      photoTour: d.photoTour?.map((p) => ({ ...p, label: arabic(p.label), text: maybe(p.text) })),
       modelPoints: d.modelPoints?.map((p) => ({ ...p, label: arabic(p.label), text: maybe(p.text) })),
       specs: d.specs?.map((s) => ({ label: arabic(s.label), value: arabic(s.value) })),
       features: d.features?.map(arabic),

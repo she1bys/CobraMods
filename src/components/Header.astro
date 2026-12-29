@@ -63,21 +63,21 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     z-index: 5;
     display: flex;
     align-items: center;
-    gap: 36px;
+    gap: clamp(18px, 2.4vw, 36px);
     padding: 18px var(--gutter);
   }
   .overlay { position: absolute; inset: 0 0 auto; }
   header :global(.brand) { margin-right: auto; }
   /* The logo itself always reads from left to right, so its side is set by hand */
   :global([dir='rtl']) header :global(.brand) { margin: 0 0 0 auto; }
-  .desktop { display: flex; gap: clamp(20px, 2.6vw, 36px); white-space: nowrap; }
+  .desktop { display: flex; gap: clamp(16px, 2.4vw, 36px); white-space: nowrap; }
   .desktop a { padding: 10px 0 6px; }
   /* Drawn with the system's own Arabic, so English pages need no Arabic font */
   .language { padding: 8px 0 6px; color: var(--soft); font-family: var(--body), Tahoma, 'Geeza Pro', sans-serif; }
   .language:lang(ar) { font-family: Tahoma, 'Geeza Pro', 'Noto Sans Arabic', sans-serif; }
   .language:hover { color: var(--text); }
   .in-menu { margin-bottom: 24px; padding: 12px 0; font-size: 18px; }
-  header :global(.discord) { min-height: 44px; padding: 6px 20px; font-size: 15px; white-space: nowrap; }
+  header :global(.discord) { flex: none; min-height: 44px; padding: 6px 20px; font-size: 15px; white-space: nowrap; }
   .toggle, .close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
   .toggle { display: none; margin-inline-end: -9px; }
   .toggle i { width: 26px; height: 9px; border: solid var(--text); border-width: 1.5px 0; }

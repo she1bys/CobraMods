@@ -389,9 +389,9 @@ A mod's page can show how often it was downloaded. This only works for files on 
 
 ## Arabic version
 
-Every page also exists in Arabic under [cobramods.com/ar](https://cobramods.com/ar/). Until you switch it on, it is a hidden preview: no links lead to it and search engines don't list it.
+Every page also exists in Arabic under [cobramods.com/ar](https://cobramods.com/ar/). Visitors switch languages with the link in the menu.
 
-**Switch it on:** in the admin panel, open **Site**, **Settings**, turn on **Show the Arabic version** and save. Visitors then get a language link in the menu.
+**Hide it:** in the admin panel, open **Site**, **Settings**, turn off **Show the Arabic version** and save. It then becomes a hidden preview: no links lead to it and search engines don't list it.
 
 **Change a translation:** all Arabic texts are in `src/translations/ar.json`, each next to its English text. Only change the Arabic part, after the colon.
 

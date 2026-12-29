@@ -423,5 +423,18 @@
   "Remove older versions before you install. Put the zip file into your BeamNG.drive mods folder and do not unpack it.": "احذف الإصدارات الأقدم قبل التثبيت. ضع ملف ZIP في مجلد مودات BeamNG.drive ولا تفك الضغط عنه.",
   "The original 3D model by Ddiaz Design was changed: scaled to real size, cut into moving and breakable parts, new materials, added parts. This mod and its pictures are shared under the same licence, CC BY-NC-SA 4.0: credit both names, no commercial use, share alike.": "تم تعديل النموذج ثلاثي الأبعاد الأصلي من Ddiaz Design: ضبط الحجم على الحجم الحقيقي، وتقسيمه إلى قطع متحركة وقابلة للكسر، ومواد جديدة، وقطع مضافة. هذا المود وصوره منشورة بالرخصة نفسها CC BY-NC-SA 4.0: اذكر الاسمين، دون استخدام تجاري، وانشر بالرخصة نفسها.",
   "Fan-made. Not connected to the owners of the car’s name or of the film.": "من صنع المعجبين، ولا علاقة له بمالكي اسم السيارة أو الفيلم.",
-  "300 hp": "300 حصان"
+  "300 hp": "300 حصان",
+  "Choose a car": "اختر سيارة",
+  "Headlights": "المصابيح الأمامية",
+  "Working lights and warning lights. Press the moon button to see them shine.": "أنوار وأضواء تحذير تعمل. اضغط زر القمر لتراها تضيء.",
+  "Front hood": "الغطاء الأمامي",
+  "It opens with a key or a click. The spare wheel is underneath.": "يُفتح بزر أو بنقرة، والإطار الاحتياطي تحته.",
+  "Gullwing doors": "الأبواب الجناحية",
+  "Both doors open with a key or a click.": "يُفتح البابان بزر أو بنقرة.",
+  "Time circuits": "دوائر الزمن",
+  "Live destination, present and last departed times, with a clock and a speed box. Press Inside for the best view.": "وقت الوجهة والوقت الحاضر ووقت المغادرة الأخيرة تعمل مباشرة، مع ساعة وصندوق السرعة. اضغط الداخل لأفضل منظر.",
+  "Time Machine equipment": "معدات آلة الزمن",
+  "All of it sits on the rear deck. The normal DMC-12 has a louvred cover here.": "كلها على السطح الخلفي. أما سيارة DMC-12 العادية فلها غطاء ذو شرائح هنا.",
+  "Number plate": "لوحة الأرقام",
+  "A Cobra Mods plate, with the Time Machine plate in the parts menu.": "لوحة Cobra Mods، مع لوحة آلة الزمن في قائمة القطع."
 }

@@ -4,10 +4,10 @@ import Cover from './Cover.astro';
 import { useLang } from '../lib/lang';
 import { isoDate, modUrl, type Mod } from '../lib/mods';
 
-interface Props { mod: Mod; eager?: boolean; /** The card fills a whole row. */ wide?: boolean; heading?: 'h2' | 'h3'; /** The only card: picture and text side by side. */ solo?: boolean }
-const { mod, eager, wide, solo, heading: Heading = 'h2' } = Astro.props;
+interface Props { mod: Mod; eager?: boolean; heading?: 'h2' | 'h3'; /** The only card: picture and text side by side. */ solo?: boolean }
+const { mod, eager, solo, heading: Heading = 'h2' } = Astro.props;
 const { t, to } = useLang(Astro.url);
-const sizes = `(max-width: 767px) 100vw, ${solo ? 56 : wide ? 92 : 46}vw`;
+const sizes = `(max-width: 767px) 100vw, ${solo ? 56 : 46}vw`;
 const more = (mod.data.gallery ?? []).slice(0, 4);
 const { title, tagline, game, category, version, releaseDate, draft, model } = mod.data;
 ---

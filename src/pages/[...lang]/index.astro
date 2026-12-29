@@ -14,15 +14,12 @@ import ModGrid from '../../components/ModGrid.astro';
 import Showcase from '../../components/Showcase.astro';
 import { languages, useLang } from '../../lib/lang';
 import { featuredFirst, getMods } from '../../lib/mods';
-import { getModel } from '../../lib/model';
 
 export const getStaticPaths = () => languages;
 
 const { t, to, lang } = useLang(Astro.url);
 const mods = featuredFirst(await getMods(lang));
-// The newest mod with a 3D model also gets the live viewer.
-const shown = mods.find((m) => m.data.model);
-const model = shown && getModel(shown);
+const in3D = mods.filter((m) => m.data.model).slice(0, 4);
 ---
 
 <Base title={t('Cobra Mods | Car and map mods for BeamNG.drive')} overlay>
@@ -37,13 +34,13 @@ const model = shown && getModel(shown);
     </Hero>
   )}
 
-  {shown && model && (
+  {in3D.length > 0 && (
     <section class="section">
       <div class="section-head">
         <h2 class="rise">{t('Explore in 3D')}</h2>
         <a class="text-link" href={to('/mods/')}>{t('All mods')}</a>
       </div>
-      <Showcase mod={shown} url={model.url} size={model.size} tagline />
+      <Showcase mods={in3D} />
     </section>
   )}
 
@@ -53,7 +50,7 @@ const model = shown && getModel(shown);
         <h2 class="rise">{t('Latest mods')}</h2>
         <a class="text-link" href={to('/mods/')}>{t('All mods')}</a>
       </div>
-      <ModGrid mods={mods.slice(0, 4)} heading="h3" />
+      <ModGrid mods={mods.slice(0, 6)} heading="h3" />
     </section>
   )}
 

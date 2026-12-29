@@ -7,7 +7,7 @@ const { mods, eager, heading } = Astro.props;
 ---
 
 <ul class="mod-grid">
-  {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} solo={mods.length === 1} wide={i === mods.length - 1 && i % 2 === 0} />)}
+  {mods.map((mod, i) => <ModCard mod={mod} heading={heading} eager={eager && i === 0} solo={mods.length === 1} />)}
 </ul>
 
 {/* The cards' script lives here: inside the list it would count as a card and upset the layout. */}
@@ -50,10 +50,18 @@ const { mods, eager, heading } = Astro.props;
 </script>
 
 <style is:global>
-  /* Two per row, in the shape of the pictures themselves, so no car is ever cut off.
-     A last single mod fills its row, so any number of mods ends without a hole. */
-  .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 5.5vw, 80px) var(--gap); }
-  .mod-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Three per row, in the shape of the pictures themselves, so no car is ever cut off. The last rows
+     share the width between two when that is needed, so no mod stands alone or becomes gigantic.
+     The browser counts, because filtering changes the number of cards. */
+  .mod-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(44px, 5vw, 72px) var(--gap); }
+  .mod-grid > * { grid-column: span 2; }
+  .mod-grid:has(> :last-child:nth-child(3n + 2)) > :nth-last-child(-n + 2),
+  .mod-grid:has(> :last-child:nth-child(3n + 1)) > :nth-last-child(-n + 4) { grid-column: span 3; }
+  .mod-grid > .solo { grid-column: 1 / -1 !important; }
+  @media (max-width: 1023px) {
+    .mod-grid > *:nth-child(n) { grid-column: span 3 !important; }
+    .mod-grid > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  }
   @media (max-width: 767px) {
     .mod-grid { display: block; }
     .mod-grid > * + * { margin-top: 48px; }

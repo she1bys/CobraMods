@@ -70,8 +70,8 @@ const mark = await getImage({ src: head, format: 'webp', height: 170 });
 
   type Material = NonNullable<ModelViewerElement['model']>['materials'][number];
 
-  const stage = document.querySelector<HTMLElement>('[data-stage]');
-  if (stage) {
+  // The home page has one viewer per 3D car. A hidden one loads nothing until it is chosen.
+  for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
     const words = JSON.parse(stage.dataset.words!) as Record<string, string>;
     const find = <T extends Element = HTMLElement>(s: string) => stage.querySelector<T>(s)!;
     const poster = find('.poster');

@@ -14,7 +14,8 @@ import PhotoTour from '../../../components/PhotoTour.astro';
 import SpecStrip from '../../../components/SpecStrip.astro';
 import Video from '../../../components/Video.astro';
 import { proseInArabic, useLang, type Lang } from '../../../lib/lang';
-import { coverAlt, getMods, getRelated, isoDate, modUrl, shareImage, type Mod } from '../../../lib/mods';
+import { coverAlt, getMods, getRelated, isoDate, modUrl, shareImage, wallpaperUrl, type Mod } from '../../../lib/mods';
+import { wallpapers } from '../../../lib/pictures';
 import { getDownloads } from '../../../lib/downloads';
 import { getModel } from '../../../lib/model';
 import { DEFAULT_GAME, downloadLink } from '../../../lib/shared';
@@ -91,10 +92,16 @@ const sections = [
 ---
 
 <Base
-  title={t('{title} | {category} mod for {game} | Cobra Mods', { title: d.title, category: d.category, game: d.game })}
+  title={t('{title} mod for {game} | Cobra Mods', { title: d.title, game: d.game })}
   description={d.tagline}
   type="article"
   crumbs={[{ name: t('Mods'), path: to('/mods/') }, { name: d.title, path: to(modUrl(mod)) }]}
+  facts={{
+    '@type': 'SoftwareApplication', name: `${d.title} mod for ${d.game}`, description: d.tagline, softwareVersion: d.version,
+    applicationCategory: 'GameApplication', operatingSystem: 'Windows, Linux', datePublished: isoDate(d.releaseDate),
+    ...(d.updatedDate && { dateModified: isoDate(d.updatedDate) }),
+    author: { '@type': 'Organization', name: 'Cobra Mods' }, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  }}
   image={{ src: shareImage(mod), width: 1200, height: 630, alt: coverAlt(mod, t) }}
   overlay
 >
@@ -175,7 +182,17 @@ const sections = [
   )}
 
   {d.gallery && d.gallery.length > 0 && (
-    <section class="section" id="gallery"><h2 class="title rise">{t('Gallery')}</h2><Gallery mod={mod} /></section>
+    <section class="section" id="gallery"><h2 class="title rise">{t('Gallery')}</h2><Gallery mod={mod} />
+      <div class="walls rise">
+        <h3>{t('Wallpapers')}</h3>
+        {Object.entries(wallpapers).map(([kind, { w, h }]) => (
+          <a href={wallpaperUrl(mod, kind)} download={`${mod.id}-${kind}.jpg`}>
+            <img src={wallpaperUrl(mod, kind)} alt="" width={w} height={h} loading="lazy" />
+            <span><strong>{t(kind === 'phone' ? 'For your phone' : 'For your computer')}</strong><span class="muted">{iso(`${w} x ${h}`)}</span></span>
+          </a>
+        ))}
+      </div>
+    </section>
   )}
 
   {d.videoUrl && (<section class="section" id="video"><h2 class="title rise">{t('Video')}</h2><Video mod={mod} /></section>)}
@@ -378,6 +395,12 @@ const sections = [
   .rows { border-top: 1px solid var(--line-strong); }
   .rows li { padding: 13px 0; border-bottom: 1px solid var(--line); }
 
+  .walls { display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(28px, 4vw, 64px); margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .walls a { display: flex; align-items: center; gap: 18px; }
+  .walls img { height: 104px; width: auto; border: 1px solid var(--line-strong); transition: border-color 0.3s; }
+  .walls a > span > * { display: block; line-height: 1.5; }
+  @media (hover: hover) { .walls a:hover img { border-color: var(--accent); } .walls a:hover strong { color: var(--accent); } }
+
   /* The versions side by side */
   .variants { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: solid var(--line); border-width: 1px 0 0; border-inline-start-width: 1px; }
   .variants > li { padding: clamp(20px, 2.2vw, 32px); border: solid var(--line); border-width: 0 0 1px; border-inline-end-width: 1px; }
@@ -452,6 +475,7 @@ const sections = [
     :global(.js) .variants.pictures > li.rise { opacity: 1; transform: none; }
     .variants > li { padding: 18px 20px; }
     .controls { columns: 1; }
+    .walls h3 { flex-basis: 100%; }
     .controls div { min-height: 52px; padding: 7px 0; }
   }
   @media (max-width: 767px) {

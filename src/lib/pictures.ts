@@ -23,10 +23,10 @@ const svg = (w: number, h: number, body: string) => Buffer.from(`<svg xmlns="htt
 const escape = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 
 /** One or more lines of text, never wider than `width` and never taller than `height`. */
-async function words(text: string, size: number, width: number, height: number, color = '#ecede8') {
+async function words(text: string, size: number, width: number, height: number, color = '#ecede8', align: 'left' | 'centre' = 'left') {
   for (let s = size; ; s -= 4) {
     const out = await sharp({
-      text: { text: `<span foreground="${color}">${escape(text)}</span>`, font: `Cobra Pictures Bold ${s}`, fontfile: FONT, width, rgba: true, dpi: 72, wrap: 'word', spacing: Math.round(s * 0.02) },
+      text: { text: `<span foreground="${color}">${escape(text)}</span>`, font: `Cobra Pictures Bold ${s}`, fontfile: FONT, width, align, rgba: true, dpi: 72, wrap: 'word', spacing: Math.round(s * 0.02) },
     }).png().toBuffer({ resolveWithObject: true });
     if ((out.info.height <= height && out.info.width <= width) || s <= 20) return out;
   }
@@ -40,6 +40,30 @@ export async function sharePicture(mod: Mod) {
   return sharp(files(mod).cover).rotate().resize(w, h, { fit: 'cover' })
     .composite([{ input: shade }, { input: mark.data, left: 40, top: h - 84 - 38 }])
     .jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+}
+
+/** For fans: one for the phone, with room for the clock and the buttons, and one for the computer. */
+export const wallpapers = { phone: { w: 1290, h: 2796 }, desktop: { w: 1920, h: 1080 } };
+export type Wallpaper = keyof typeof wallpapers;
+
+export async function wallpaper(mod: Mod, kind: Wallpaper) {
+  const { w, h } = wallpapers[kind];
+  const cover = sharp(files(mod).cover).rotate();
+  if (kind === 'desktop') return cover.resize(w, h, { fit: 'cover' }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  const height = Math.round((w * 9) / 16);
+  const top = 1040;
+  const fade = svg(w, height, `<defs><linearGradient id="m" x2="0" y2="1"><stop stop-opacity="0"/><stop offset=".16"/><stop offset=".56"/><stop offset=".76" stop-opacity=".45"/><stop offset=".93" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#m)"/>`);
+  const car = await cover.resize(w, height, { fit: 'cover' }).ensureAlpha().composite([{ input: fade, blend: 'dest-in' }]).png().toBuffer();
+  const heading = await words(mod.data.title.toUpperCase(), 76, w - 220, 190, undefined, 'centre');
+  const mark = await logo(96);
+  const y = top + height + 20;
+  return sharp({ create: { width: w, height: h, channels: 3, background: '#000000' } })
+    .composite([
+      { input: car, left: 0, top },
+      { input: heading.data, left: Math.round((w - heading.info.width) / 2), top: y },
+      { input: mark.data, left: Math.round((w - mark.info.width) / 2), top: y + heading.info.height + 70 },
+    ])
+    .jpeg({ quality: 90, mozjpeg: true }).toBuffer();
 }
 
 /** Ready to post. `extra` is how many gallery pictures fit below the cover. */

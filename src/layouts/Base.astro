@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../config';
 import { arabicIsPublic, useLang } from '../lib/lang';
+import { coverAlt, getMods, shareImage } from '../lib/mods';
 import alexandria from '@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2?url';
 import plex from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
 
@@ -15,6 +16,8 @@ interface Props {
   image?: { src: string; width: number; height: number; alt: string };
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** More about the page for search engines, in the words of schema.org. */
+  facts?: Record<string, unknown>;
   /** Where the page sits, shown by search engines above the result. */
   crumbs?: { name: string; path: string }[];
   /** The page starts with a full-bleed image that sits behind the header. */
@@ -23,13 +26,18 @@ interface Props {
   english?: boolean;
 }
 const { ar, lang, t, to } = useLang(Astro.url);
+// Pages without a picture of their own show the newest mod when they are shared.
+const [newest] = await getMods(lang);
 const {
   title,
   description = t(site.description),
-  image = { src: '/og-default.jpg', width: 1200, height: 630, alt: `${site.name} logo` },
+  image = newest
+    ? { src: shareImage(newest), width: 1200, height: 630, alt: coverAlt(newest, t) }
+    : { src: '/og-default.jpg', width: 1200, height: 630, alt: `${site.name} logo` },
   type = 'website',
   noindex: hidden = false,
   crumbs,
+  facts: more,
   overlay = false,
   english = false,
 } = Astro.props;
@@ -48,8 +56,9 @@ const facts = [
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [{ name: t('Home'), path: to('/') }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
   },
+  more && { '@context': 'https://schema.org', ...more, url: canonical, image: abs(image.src), inLanguage: lang },
 ].filter(Boolean);
-const ogImage = new URL(image.src, Astro.site).href;
+const ogImage = abs(image.src);
 ---
 
 <!doctype html>
@@ -69,6 +78,7 @@ const ogImage = new URL(image.src, Astro.site).href;
     {(ar ? [display, alexandria, plex] : [display, hanken]).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={type} />
+    <meta property="og:locale" content={ar ? 'ar_AR' : 'en_GB'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

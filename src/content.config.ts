@@ -17,7 +17,10 @@ if (existsSync(MODS_DIR)) {
       );
     }
     if (!existsSync(`${MODS_DIR}/${entry.name}/index.md`)) {
-      throw new Error(`The mod folder "${where}" has no index.md file. Add one, or delete the folder.`);
+      // The admin panel saves a big upload in two steps: first the pictures, then the text a few seconds
+      // later. So this is no error, and the mod appears as soon as its text has arrived.
+      console.warn(`[mods] "${where}" has no index.md yet, so this mod is not shown.`);
+      continue;
     }
     // YAML quietly turns 2026-13-40 into a different day, so check dates as they were typed.
     const [, fields = ''] = readFileSync(`${MODS_DIR}/${entry.name}/index.md`, 'utf8').split(/^---\s*$/m);

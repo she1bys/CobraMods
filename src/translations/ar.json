@@ -107,7 +107,6 @@
   "Controls": "أزرار التحكم",
   "Install": "التثبيت",
   "Changelog": "سجل التغييرات",
-  "{title} | {category} mod for {game} | Cobra Mods": "{title} | {category} للعبة {game} | Cobra Mods",
   "{title}, a {category} mod for {game}": "{title}، {category} للعبة {game}",
   "Game": "اللعبة",
   "Category": "الفئة",
@@ -166,8 +165,6 @@
   "Night mode": "الوضع الليلي",
   "Save a picture": "احفظ صورة",
   "{n} mods": "عدد المودات: {n}",
-  "All mods | Cobra Mods": "كل المودات | Cobra Mods",
-  "Browse every Cobra Mods release. Search by name and filter by game or category.": "تصفح كل مودات Cobra Mods. ابحث بالاسم أو اختر حسب اللعبة أو الفئة.",
   "What’s new | Cobra Mods": "الجديد | Cobra Mods",
   "Every new mod and update from Cobra Mods, newest first.": "كل مود وتحديث جديد من Cobra Mods، من الأحدث إلى الأقدم.",
   "What’s new": "الجديد",
@@ -436,5 +433,11 @@
   "Time Machine equipment": "معدات آلة الزمن",
   "All of it sits on the rear deck. The normal DMC-12 has a louvred cover here.": "كلها على السطح الخلفي. أما سيارة DMC-12 العادية فلها غطاء ذو شرائح هنا.",
   "Number plate": "لوحة الأرقام",
-  "A Cobra Mods plate, with the Time Machine plate in the parts menu.": "لوحة Cobra Mods، مع لوحة آلة الزمن في قائمة القطع."
+  "A Cobra Mods plate, with the Time Machine plate in the parts menu.": "لوحة Cobra Mods، مع لوحة آلة الزمن في قائمة القطع.",
+  "{title} mod for {game} | Cobra Mods": "مود {title} للعبة {game} | Cobra Mods",
+  "BeamNG.drive car and map mods | Cobra Mods": "مودات سيارات وخرائط BeamNG.drive | Cobra Mods",
+  "Free mods from Cobra Mods: {names}. With pictures, specs, controls and an install guide.": "مودات مجانية من Cobra Mods: {names}. مع الصور والمواصفات وأزرار التحكم ودليل التثبيت.",
+  "Wallpapers": "خلفيات",
+  "For your phone": "لهاتفك",
+  "For your computer": "لجهازك"
 }

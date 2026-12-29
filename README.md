@@ -377,6 +377,8 @@ mods → my-car data does not match collection schema.
 
 Every published mod gets three pictures and a caption, made from its cover: [cobramods.com/share-kit](https://cobramods.com/share-kit/). There is one for Discord and YouTube, one for Instagram posts, and one for TikTok, Reels and stories. No menu links to that page, but anybody with the address can open it.
 
+Visitors also find two **wallpapers** below each mod's gallery, for phones and computers. They are made from the cover as well.
+
 ## What's new and Coming next
 
 **What's new** fills itself with every new mod. To list an update, give the mod its new version number, then add that version with a **date** under **Changelog**.

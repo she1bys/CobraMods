@@ -48,6 +48,9 @@ export function getNews(mods: Mod[]): News[] {
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
+/** Wallpapers change with the cover, so their address does too. */
+export const wallpaperUrl = (mod: Mod, kind: string) => shareImage(mod).replace('share', `wallpaper-${kind}`);
+
 /** The preview for Discord and other sites. The code at the end changes with the cover, so they fetch it again. */
 export const shareImage = (mod: Mod) =>
   `/mods/${mod.id}/share.jpg?v=${mod.data.coverImage.src.match(/\.([\w-]+)\.\w+$/)?.[1] ?? '1'}`;

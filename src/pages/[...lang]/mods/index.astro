@@ -10,6 +10,7 @@ export const getStaticPaths = () => languages;
 
 const { t, lang } = useLang(Astro.url);
 const mods = await getMods(lang);
+const names = mods.slice(0, 5).map((m) => m.data.title).join(t(', '));
 const games = uniqueValues(mods, 'game');
 const categories = uniqueValues(mods, 'category');
 // With only a few mods, everything fits on one screen and filters would just be in the way.
@@ -17,7 +18,7 @@ const filters = mods.length >= 5;
 const count = t('{n} mods', { n: mods.length });
 ---
 
-<Base title={t('All mods | Cobra Mods')} description={t('Browse every Cobra Mods release. Search by name and filter by game or category.')}>
+<Base title={t('BeamNG.drive car and map mods | Cobra Mods')} description={names ? t('Free mods from Cobra Mods: {names}. With pictures, specs, controls and an install guide.', { names }) : t('Car and map mods, mainly for BeamNG.drive. New ones are on the way.')}>
   <PageHead title={t('Mods')} text={mods.length ? undefined : t('There are no mods here right now. New ones will appear soon.')} />
   {mods.length > 0 && (
     <div class="wrap">

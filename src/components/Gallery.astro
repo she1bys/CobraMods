@@ -11,6 +11,7 @@ const items = await Promise.all(
     image,
     caption: alt,
     alt: alt ?? t('{title}, picture {n}', { title: mod.data.title, n: i + 1 }),
+    small: await getImage({ src: image, format: 'webp', quality: 70, width: 200 }),
     full: await getImage({ src: image, format: 'webp', quality: 84, width: Math.min(image.width, 2400) }),
   })),
 );
@@ -33,7 +34,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
 </div>
 
 <dialog class="lightbox" dir="ltr" aria-label={t('{title} pictures', { title: mod.data.title })}>
-  <div class="track" tabindex="-1">
+  <div class="track" tabindex="0">
     {items.map((item) => (
       <figure>
         <img data-src={item.full.src} width={item.full.attributes.width} height={item.full.attributes.height} alt={item.alt} decoding="async" />
@@ -41,6 +42,11 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
       </figure>
     ))}
   </div>
+  {total > 1 && (
+    <div class="thumbs" data-thumbs>
+      {items.map((item, i) => <button type="button" aria-label={t('Picture {n}', { n: i + 1 })}><img data-src={item.small.src} width="200" height="113" alt="" /></button>)}
+    </div>
+  )}
   <div class="bar">
     <p aria-live="polite"><span data-pos>1</span> / {total}</p>
     <div class="controls">
@@ -66,7 +72,51 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     const prev = box.querySelector<HTMLButtonElement>('[data-prev]');
     const next = box.querySelector<HTMLButtonElement>('[data-next]');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const thumbs = [...box.querySelectorAll<HTMLButtonElement>('[data-thumbs] button')];
     let index = 0;
+
+    /** The picture grows out of its place in the gallery, and shrinks back into it. */
+    const morph = (from: HTMLElement | undefined, change: () => HTMLElement | undefined) => {
+      if (!document.startViewTransition || calm.matches || !from) {
+        change();
+        return;
+      }
+      const root = document.documentElement;
+      root.classList.add('photo');
+      from.style.viewTransitionName = 'photo';
+      let to: HTMLElement | undefined;
+      const transition = document.startViewTransition(() => {
+        from.style.viewTransitionName = '';
+        to = change();
+        if (to) to.style.viewTransitionName = 'photo';
+      });
+      transition.finished.finally(() => {
+        if (to) to.style.viewTransitionName = '';
+        root.classList.remove('photo');
+      });
+    };
+    const inView = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+
+    // With a mouse, a click looks closer and moving the mouse moves the picture.
+    const zoom = (img: HTMLImageElement | undefined, e?: MouseEvent) => {
+      images.forEach((x) => x !== img && x.classList.remove('zoomed'));
+      if (!img || !e) return;
+      const r = img.parentElement!.getBoundingClientRect();
+      img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    };
+    if (matchMedia('(hover: hover)').matches) {
+      for (const img of images) {
+        img.classList.add('can-zoom');
+        img.addEventListener('click', (e) => {
+          zoom(img, e);
+          img.classList.toggle('zoomed');
+        });
+        img.parentElement!.addEventListener('pointermove', (e) => img.classList.contains('zoomed') && zoom(img, e));
+      }
+    }
 
     const load = (i: number) => {
       const img = images[i];
@@ -78,6 +128,10 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     const update = (i: number) => {
       index = i;
       pos.textContent = String(i + 1);
+      zoom(undefined);
+      thumbs.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      const strip = thumbs[i]?.parentElement;
+      if (strip) strip.scrollTo({ left: thumbs[i].offsetLeft - (strip.clientWidth - thumbs[i].offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' });
       if (prev) prev.disabled = i === 0;
       if (next) next.disabled = i === images.length - 1;
       [i, i + 1, i - 1].forEach(load);
@@ -92,9 +146,22 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
       link.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
-        box.showModal();
-        track.focus({ preventScroll: true });
-        go(i, true);
+        load(i);
+        for (const b of thumbs) {
+          const img = b.querySelector('img')!;
+          if (img.dataset.src) img.src = img.dataset.src;
+          delete img.dataset.src;
+        }
+        // Wait a moment for the large picture, so it can grow smoothly.
+        const ready = Promise.race([images[i].decode().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
+        ready.then(() =>
+          morph(link.querySelector('img')!, () => {
+            box.showModal();
+            track.focus({ preventScroll: true });
+            go(i, true);
+            return images[i];
+          }),
+        );
       }),
     );
     // Swiping is the browser's own scrolling with snap points; this only keeps the counter in step.
@@ -114,8 +181,21 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     });
     prev?.addEventListener('click', () => go(index - 1));
     next?.addEventListener('click', () => go(index + 1));
-    box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
-    box.addEventListener('click', (e) => (e.target as HTMLElement).tagName === 'FIGURE' && box.close());
+    thumbs.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    const leave = () => {
+      zoom(undefined);
+      const back = links[index].querySelector('img')!;
+      morph(images[index], () => {
+        box.close();
+        return inView(back) ? back : undefined;
+      });
+    };
+    box.addEventListener('cancel', (e) => {
+      e.preventDefault(); // Escape: leave the same way as with the button
+      leave();
+    });
+    box.querySelector('[data-close]')!.addEventListener('click', leave);
+    box.addEventListener('click', (e) => (e.target as HTMLElement).tagName === 'FIGURE' && leave());
     box.addEventListener('close', () => links[index].focus());
     // Swipe down to close, as in a phone's photo app. Not while zoomed in.
     let start: Touch | undefined;
@@ -123,7 +203,7 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
     track.addEventListener('touchend', (e) => {
       const end = e.changedTouches[0];
       if (!start || (visualViewport?.scale ?? 1) > 1.05) return;
-      if (end.clientY - start.clientY > 90 && Math.abs(end.clientX - start.clientX) < 60) box.close();
+      if (end.clientY - start.clientY > 90 && Math.abs(end.clientX - start.clientX) < 60) leave();
     });
     addEventListener('resize', () => box.open && go(index, true));
   }
@@ -139,9 +219,21 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
   .lightbox { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #050605; color: var(--text); overflow: hidden; overscroll-behavior: contain; }
   .track { height: 100%; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; }
   .track::-webkit-scrollbar { display: none; }
-  figcaption { position: absolute; inset: auto 0 0; padding: 0 clamp(72px, 12vw, 200px) 26px; text-align: center; color: var(--soft); text-wrap: balance; pointer-events: none; }
-  figure { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: 72px clamp(0px, 5vw, 80px); }
-  figure img { max-width: 100%; max-height: calc(100dvh - 144px); width: auto; height: auto; object-fit: contain; }
+  figcaption { position: absolute; inset: auto 0 0; padding: 0 clamp(72px, 12vw, 200px) 108px; text-align: center; color: var(--soft); text-wrap: balance; pointer-events: none; }
+  figure { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: 72px clamp(0px, 5vw, 80px) 148px; overflow: hidden; }
+  figure img { max-width: 100%; max-height: calc(100dvh - 220px); width: auto; height: auto; object-fit: contain; }
+  .can-zoom { cursor: zoom-in; transition: transform 0.35s var(--ease); }
+  .zoomed { cursor: zoom-out; transform: scale(2.2); }
+  figure:has(.zoomed) figcaption { visibility: hidden; }
+  .thumbs { position: absolute; inset: auto 0 0; display: flex; gap: 8px; padding: 14px var(--gutter) calc(18px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; background: linear-gradient(transparent, #050605 30%); }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumbs button { flex: none; width: 100px; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--surface); cursor: pointer; opacity: 0.45; transition: opacity 0.3s, box-shadow 0.3s; }
+  .thumbs button:first-child { margin-left: auto; }
+  .thumbs button:last-child { margin-right: auto; }
+  .thumbs button[aria-current] { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+  .thumbs button:focus-visible { opacity: 1; outline-offset: 3px; }
+  .thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: hover) { .thumbs button:hover { opacity: 1; } }
   .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 12px var(--gutter); pointer-events: none; }
   .bar p { font: 600 16px/1 var(--display); font-stretch: 112%; }
   .controls { display: flex; gap: 8px; pointer-events: auto; margin-right: -10px; }
@@ -151,16 +243,15 @@ const spans = rows(total - lead).flatMap((n) => Array<number>(n).fill(12 / n));
   svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @media (max-width: 767px) {
     figure { padding-inline: 0; }
-    figcaption { padding: 0 20px calc(84px + env(safe-area-inset-bottom)); }
+    figcaption { padding: 0 20px calc(96px + env(safe-area-inset-bottom)); }
+    .thumbs button { width: 80px; }
     /* A swipeable strip: bigger pictures and a much shorter page. The next one peeks in. */
     .gallery { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
     .gallery::-webkit-scrollbar { display: none; }
     .gallery a, .gallery a:first-child:nth-last-child(n + 3) { flex: 0 0 86%; aspect-ratio: 16 / 9; scroll-snap-align: start; }
     .gallery a:only-child { flex-basis: 100%; }
     :global(.js) .gallery a.rise { opacity: 1; transform: none; }
-    /* Arrows move to the bottom, within reach of a thumb */
-    .controls button[data-prev], .controls button[data-next] { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); }
-    .controls button[data-prev] { left: 12px; }
-    .controls button[data-next] { right: 12px; }
+    /* Swiping and the small pictures below do the work of the arrows */
+    .controls button[data-prev], .controls button[data-next] { display: none; }
   }
 </style>

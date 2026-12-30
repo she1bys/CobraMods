@@ -10,6 +10,8 @@ releaseDate: "2026-12-30"
 downloadUrl: "https://modsfire.com/cP2KOcJEXlSjCyc"
 fileSize: "29.52 MB"
 coverImage: "01_front.webp"
+model: "gmc-yukon-denali.glb"
+modelInside: "0.42 1.5 0.02"
 gallery:
   - image: "02_rear.webp"
     alt: "GMC Yukon Denali from the rear"

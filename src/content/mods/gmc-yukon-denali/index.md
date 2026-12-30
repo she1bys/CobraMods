@@ -1,13 +1,14 @@
 ---
 title: "GMC Yukon Denali"
 tagline: "6.2 V8 or 3.0 diesel, 10-speed automatic, power steps, working cabin and five versions."
-draft: true
+draft: false
 featured: false
 game: "BeamNG.drive"
 category: "Car"
 version: "1.0"
 releaseDate: "2026-12-30"
-downloadUrl: "https://cobramods.com/"
+downloadUrl: "https://modsfire.com/cP2KOcJEXlSjCyc"
+fileSize: "29.52 MB"
 coverImage: "01_front.webp"
 gallery:
   - image: "02_rear.webp"
